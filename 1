@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ква-бюро 2026 — Портфолио графического дизайнера</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5ea;
+      --bg-rain: #dce8e4;
+      --card: #fcfdf8;
+      --soft: #e4edd9;
+      --ink: #1e2e24;
+      --muted: #586e5e;
+      --leaf: #599867;
+      --leaf-dark: #3b7449;
+      --coral: #e76f51;
+      --butter: #f6d365;
+      --blush: #f497b6;
+      --line: rgba(30, 46, 36, 0.16);
+      --shadow: 0 14px 32px rgba(30, 46, 36, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Nunito", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background-color 0.6s ease;
+    }
+    body.rain-mode { background: var(--bg-rain); }
+
+    .mono { font-family: "JetBrains Mono", monospace; }
+
+    /* Холст для мушек-правок, языка лягушки, дождя и салюта */
+    #pondCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 55; }
+
+    .page-layer { position: relative; z-index: 2; padding-bottom: 84px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    /* === ВЕРХНЯЯ ПАНЕЛЬ === */
+    .nav-bar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(252, 253, 248, 0.86); backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 1140px; margin: 0 auto; padding: 0 24px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      color: var(--ink); font-weight: 900; font-size: 16px; letter-spacing: -0.01em;
+    }
+    .brand-leaf {
+      background: var(--leaf); color: #fff; padding: 3px 9px; border-radius: 999px;
+      font-family: "JetBrains Mono", monospace; font-size: 11px;
+    }
+    .nav-links { display: flex; gap: 18px; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-weight: 700; font-size: 14px; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--leaf-dark); }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+      border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card);
+      color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: 0.2s; text-decoration: none;
+    }
+    .pill-btn:hover { background: var(--butter); transform: translateY(-1px); }
+    .pill-btn.active { background: var(--leaf-dark); color: #fff; border-color: var(--leaf-dark); }
+
+    /* === ГЛАВНЫЙ ЭКРАН === */
+    .hero { padding: 42px 0 34px; }
+    .hero-pond {
+      position: relative; background: var(--card); border: 2px solid var(--ink);
+      border-radius: 30px; padding: 44px 44px 38px; box-shadow: 0 18px 42px rgba(30,46,36,0.09);
+      overflow: hidden;
+    }
+    /* Декоративные листья кувшинок в углах шапки */
+    .hero-pond::before {
+      content: ""; position: absolute; right: -60px; top: -60px; width: 230px; height: 230px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(89, 152, 103, 0.16) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: var(--soft); border: 1.5px solid var(--leaf); color: var(--leaf-dark);
+      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+    }
+    .bug-counter {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      background: var(--butter); border: 1.5px solid var(--ink);
+      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+    }
+
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 0.8fr; gap: 32px; align-items: center; }
+    h1 {
+      font-size: clamp(32px, 5.2vw, 56px); font-weight: 900; line-height: 1.08;
+      letter-spacing: -0.025em; margin-bottom: 16px;
+    }
+    h1 span {
+      display: inline-block; background: var(--soft); color: var(--leaf-dark);
+      padding: 0 12px; border-radius: 16px; border: 2px solid var(--leaf);
+    }
+    .hero-lead { font-size: 16px; color: var(--muted); max-width: 540px; margin-bottom: 26px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .hero-notes { display: flex; flex-direction: column; gap: 12px; }
+    .pond-note {
+      background: var(--bg); border: 1.5px solid var(--line); border-radius: 18px;
+      padding: 14px 18px; display: flex; align-items: center; gap: 14px;
+    }
+    .pond-ico {
+      width: 42px; height: 42px; border-radius: 14px; background: var(--card);
+      border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .pond-note b { display: block; font-size: 14px; }
+    .pond-note small { font-size: 12px; color: var(--muted); }
+
+    /* === ЛЯГУШКА-МАСКОТ В ПРАВОМ НИЖНЕМ УГЛУ === */
+    .frog-dock {
+      position: fixed; right: 20px; bottom: 14px; z-index: 60; width: 132px;
+      cursor: pointer; user-select: none; transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    .frog-dock:hover { transform: translateY(-4px) scale(1.03); }
+    .frog-dock.gulp { transform: scale(1.12, 0.9) translateY(3px); }
+    .frog-dock.hop { transform: translateY(-22px) rotate(-4deg); }
+    .frog-dock svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 8px 16px rgba(30,46,36,0.18)); }
+
+    .frog-umbrella {
+      transform-origin: 108px 82px;
+      transform: scale(0) rotate(24deg); opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.3s ease;
+    }
+    body.rain-mode .frog-umbrella { transform: scale(1) rotate(0deg); opacity: 1; }
+
+    .frog-speech {
+      position: absolute; right: 12px; bottom: 118px; width: 220px;
+      background: var(--card); border: 2px solid var(--ink); border-radius: 18px;
+      padding: 9px 13px; font-size: 12px; font-weight: 700; line-height: 1.35;
+      box-shadow: 0 10px 24px rgba(30,46,36,0.14); pointer-events: none;
+      opacity: 0; transform: translateY(8px) scale(0.92); transition: 0.25s ease;
+    }
+    .frog-speech.show { opacity: 1; transform: translateY(0) scale(1); }
+    .frog-speech::after {
+      content: ""; position: absolute; right: 28px; bottom: -7px; width: 12px; height: 12px;
+      background: var(--card); border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg);
+    }
+
+    /* === ОБЩИЕ ЭЛЕМЕНТЫ СЕКЦИЙ === */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px;
+      border-radius: 14px; border: 2px solid var(--ink); background: var(--leaf); color: #fff;
+      text-decoration: none; font-weight: 800; font-size: 14px; cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink); transition: 0.16s;
+    }
+    .btn:hover { background: var(--coral); transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .btn-light { background: var(--card); color: var(--ink); }
+    .btn-light:hover { background: var(--butter); color: var(--ink); }
+
+    .mini-btn {
+      padding: 7px 14px; border-radius: 10px; border: 1.5px solid var(--ink); background: var(--card);
+      color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .mini-btn:hover { background: var(--soft); }
+    .mini-btn.active { background: var(--ink); color: #fff; }
+
+    section { padding: 34px 0; }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .leaf-card {
+      background: var(--card); border: 2px solid var(--ink); border-radius: 28px;
+      padding: 36px; box-shadow: var(--shadow); position: relative;
+    }
+    .sec-kicker {
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px;
+      background: var(--soft); color: var(--leaf-dark); font-family: "JetBrains Mono", monospace;
+      font-size: 11px; font-weight: 700; margin-bottom: 10px;
+    }
+    h2 { font-size: clamp(24px, 3.4vw, 34px); font-weight: 900; line-height: 1.15; margin-bottom: 10px; }
+    .sec-desc { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .prepress-note {
+      display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700;
+      color: var(--leaf-dark); background: var(--bg); border: 1px dashed var(--leaf);
+      padding: 4px 10px; border-radius: 8px; margin-bottom: 16px;
+    }
+
+    .split { display: grid; grid-template-columns: 1.12fr 0.96fr; gap: 36px; align-items: center; }
+    .split.rev { grid-template-columns: 0.96fr 1.12fr; }
+
+    /* Прайс-лист */
+    .price-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .price-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 13px 15px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--bg);
+      cursor: pointer; transition: 0.18s;
+    }
+    .price-item:hover { border-color: var(--leaf); }
+    .price-item.selected { background: var(--soft); border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+    .price-name { font-size: 14px; font-weight: 800; }
+    .price-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .price-val {
+      font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700;
+      background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px;
+      padding: 4px 9px; white-space: nowrap;
+    }
+
+    .addons-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .addon-chip {
+      padding: 6px 12px; border-radius: 999px; border: 1.5px dashed var(--muted); background: var(--card);
+      color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
+    }
+    .addon-chip.active { border-style: solid; border-color: var(--ink); background: var(--butter); }
+
+    .order-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 4px; }
+    .order-lbl { font-family: "JetBrains Mono", monospace; font-size: 10px; text-transform: uppercase; color: var(--muted); }
+    .order-sum { font-size: 23px; font-weight: 900; }
+    .order-sum span { font-size: 14px; color: var(--leaf-dark); }
+
+    .stage-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    .circle-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--ink);
+      background: var(--card); color: var(--ink); font-weight: 800; cursor: pointer; transition: 0.15s;
+    }
+    .circle-btn:hover { background: var(--butter); }
+    .stage-hint { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); }
+
+    /* === 1. ВИЗИТКИ (3D КАРУСЕЛЬ) === */
+    .bc-stage {
+      position: relative; width: 100%; height: 315px; perspective: 1050px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: grab; user-select: none; touch-action: pan-y; overflow: hidden;
+    }
+    .bc-stage.dragging { cursor: grabbing; }
+    .bc-card {
+      position: absolute; width: 266px; height: 152px; border-radius: 16px; overflow: hidden;
+      background: var(--card); border: 2px solid var(--ink); box-shadow: 0 14px 28px rgba(30,46,36,0.14);
+      padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+      will-change: transform, opacity;
+    }
+    .bc-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .ph-top { display: flex; justify-content: space-between; align-items: center; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: var(--muted); }
+    .ph-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--leaf); border: 1.5px solid var(--ink); }
+    .ph-title { font-weight: 900; font-size: 15px; border-top: 1.5px dashed var(--line); padding-top: 8px; }
+
+    /* === 2. ЕВРОФЛАЕРЫ И ДОРХЕНГЕРЫ === */
+    .stacks-scene { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: center; padding: 10px 6px; }
+    .stack-col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .stack-label { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: var(--muted); }
+    .card-stack { position: relative; width: 184px; height: 332px; cursor: pointer; user-select: none; }
+    .stack-item {
+      position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+      background: var(--card); border: 2px solid var(--ink); box-shadow: 0 12px 24px rgba(30,46,36,0.12);
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      transform-origin: center 80%;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .stack-item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .stack-item[data-pos="0"] { z-index: 4; transform: translate(0, 0) rotate(0deg) scale(1); }
+    .stack-item[data-pos="1"] { z-index: 3; transform: translate(15px, 8px) rotate(6deg) scale(0.95); opacity: 0.92; background: var(--bg); }
+    .stack-item[data-pos="2"] { z-index: 2; transform: translate(-14px, 14px) rotate(-6deg) scale(0.9); opacity: 0.8; background: var(--soft); }
+    .card-stack:hover .stack-item[data-pos="0"] { transform: translateY(-6px) scale(1.02); }
+    .card-stack:hover .stack-item[data-pos="1"] { transform: translate(32px, 10px) rotate(11deg) scale(0.96); }
+    .card-stack:hover .stack-item[data-pos="2"] { transform: translate(-32px, 12px) rotate(-11deg) scale(0.92); }
+
+    .doorhanger-item {
+      border: none; padding-top: 112px;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 220' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M14 0 H86 Q100 0 100 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L100 46 V206 Q100 220 86 220 H14 Q0 220 0 206 V14 Q0 0 14 0 Z'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 220' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M14 0 H86 Q100 0 100 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L100 46 V206 Q100 220 86 220 H14 Q0 220 0 206 V14 Q0 0 14 0 Z'/%3E%3C/svg%3E");
+      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    }
+    .dh-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+    .zoom-badge {
+      position: absolute; bottom: 12px; right: 12px; z-index: 6; width: 30px; height: 30px; border-radius: 50%;
+      border: 1.5px solid var(--ink); background: var(--butter); color: var(--ink);
+      display: none; align-items: center; justify-content: center; font-size: 13px; cursor: pointer;
+    }
+    .has-img .zoom-badge { display: flex; }
+
+    /* === 3. 3D-БУКЛЕТ И ЛИСТОВКИ === */
+    .booklet-stage { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    .trifold-scene { width: 100%; max-width: 500px; height: 274px; perspective: 1350px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .trifold-wrap { display: flex; width: 100%; height: 254px; transform-style: preserve-3d; }
+    .tri-panel {
+      position: relative; flex: 1; height: 100%; background: var(--bg);
+      border: 2px solid var(--ink); padding: 16px 12px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+      background-size: 300% 100%; background-repeat: no-repeat; overflow: hidden;
+    }
+    .tri-panel.p-left { transform-origin: right center; border-radius: 14px 0 0 14px; background-position: 0% 50%; }
+    .tri-panel.p-mid { z-index: 2; border-left: none; border-right: none; background-position: 50% 50%; background-color: var(--card); }
+    .tri-panel.p-right { transform-origin: left center; border-radius: 0 14px 14px 0; background-position: 100% 50%; }
+    .trifold-scene.folded .tri-panel.p-left { transform: rotateY(50deg); filter: brightness(0.95); }
+    .trifold-scene.folded .tri-panel.p-right { transform: rotateY(-54deg); filter: brightness(0.92); }
+    .trifold-scene.folded:hover .tri-panel.p-left { transform: rotateY(20deg); filter: brightness(1); }
+    .trifold-scene.folded:hover .tri-panel.p-right { transform: rotateY(-22deg); filter: brightness(1); }
+    .trifold-scene:not(.folded) .tri-panel { transform: rotateY(0deg); filter: brightness(1); }
+    .trifold-wrap.img-loaded .tri-ph { opacity: 0; }
+    .tri-num { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: var(--leaf-dark); }
+    .tri-heading { font-weight: 900; font-size: 13px; margin-top: 6px; }
+    .tri-lines { display: flex; flex-direction: column; gap: 6px; }
+    .tri-lines span { height: 4px; background: var(--soft); border-radius: 4px; }
+
+    .leaflets-deck { display: none; position: relative; width: 100%; max-width: 470px; height: 274px; align-items: center; justify-content: center; }
+    .leaflets-deck.active { display: flex; }
+    .trifold-scene.hidden { display: none; }
+    .leaflet-card {
+      position: absolute; width: 184px; height: 250px; border-radius: 16px; overflow: hidden;
+      background: var(--card); border: 2px solid var(--ink); box-shadow: 0 12px 26px rgba(30,46,36,0.12);
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; user-select: none;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .leaflet-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .leaflet-card[data-pos="0"] { transform: translate3d(-118px, 12px, 0) rotate(-7deg) scale(0.88); z-index: 2; opacity: 0.85; }
+    .leaflet-card[data-pos="1"] { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); z-index: 6; opacity: 1; }
+    .leaflet-card[data-pos="2"] { transform: translate3d(118px, 12px, 0) rotate(7deg) scale(0.88); z-index: 2; opacity: 0.85; }
+    .leaflet-card[data-pos="0"]:hover { transform: translate3d(-124px, 0, 0) rotate(-5deg) scale(0.92); opacity: 1; }
+    .leaflet-card[data-pos="1"]:hover { transform: translate3d(0, -10px, 0) rotate(0deg) scale(1.03); }
+    .leaflet-card[data-pos="2"]:hover { transform: translate3d(124px, 0, 0) rotate(5deg) scale(0.92); opacity: 1; }
+
+    /* === 4. ОТРИСОВКА В ВЕКТОР === */
+    .compare-box {
+      position: relative; width: 100%; height: 340px; border-radius: 20px; overflow: hidden;
+      border: 2px solid var(--ink); background: var(--card);
+      cursor: ew-resize; user-select: none; touch-action: pan-y; --pos: 52%;
+    }
+    .compare-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .compare-after {
+      background:
+        linear-gradient(rgba(89, 152, 103, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(89, 152, 103, 0.09) 1px, transparent 1px),
+        var(--card);
+      background-size: 20px 20px;
+    }
+    .compare-before { background: #e8ece1; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+    .compare-svg { width: 68%; max-width: 280px; height: auto; pointer-events: none; }
+    .compare-before .compare-svg { filter: blur(3.6px) saturate(0.45) contrast(0.85); opacity: 0.8; transform: scale(1.02); }
+    .compare-box.hide-nodes .vec-nodes { opacity: 0; }
+    .compare-box.wireframe .compare-after .vec-shape { fill: none !important; stroke: var(--leaf-dark) !important; stroke-width: 1.8 !important; }
+    .vec-nodes { transition: opacity 0.2s; }
+    .compare-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; pointer-events: none; }
+    .compare-photo.loaded { display: block; }
+    .compare-photo.loaded + .compare-svg { display: none; }
+
+    .compare-badge {
+      position: absolute; top: 12px; z-index: 4; padding: 3px 10px; border-radius: 999px;
+      font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700;
+      border: 1.5px solid var(--ink); pointer-events: none;
+    }
+    .badge-before { left: 12px; background: var(--card); color: var(--muted); }
+    .badge-after { right: 12px; background: var(--soft); color: var(--leaf-dark); }
+
+    .compare-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2.5px; background: var(--ink); z-index: 6; pointer-events: none; transform: translateX(-50%); }
+    .compare-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 38px; height: 38px; border-radius: 50%; background: var(--butter); border: 2px solid var(--ink);
+      color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 900;
+    }
+
+    /* === 5. ПРОЧЕЕ РАЗНОЕ === */
+    .misc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .misc-board {
+      position: relative; width: 100%; min-height: 440px; margin-bottom: 24px;
+      border-radius: 22px; border: 2px dashed rgba(30, 46, 36, 0.24); background: var(--bg); overflow: hidden;
+    }
+    .misc-item {
+      position: absolute; width: 184px; border-radius: 16px; background: var(--card);
+      border: 2px solid var(--ink); box-shadow: 0 10px 22px rgba(30,46,36,0.1);
+      cursor: grab; user-select: none; touch-action: none; z-index: 2;
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+    }
+    .misc-item.dragging { cursor: grabbing; transition: none; z-index: 30 !important; box-shadow: 0 20px 36px rgba(30,46,36,0.22); }
+    .misc-item:hover { transform: rotate(0deg) scale(1.06) !important; z-index: 20; }
+    .misc-thumb {
+      position: relative; width: 100%; height: 120px; overflow: hidden; border-radius: 14px 14px 0 0;
+      border-bottom: 1.5px solid var(--line); background: var(--tint, var(--soft));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .misc-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .misc-ph { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; color: var(--ink); }
+    .misc-body { padding: 10px 12px; }
+    .misc-cat { font-family: "JetBrains Mono", monospace; font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--leaf-dark); }
+    .misc-title { font-size: 13px; font-weight: 800; }
+
+    .wide-price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .wide-price-grid .price-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+
+    /* === ФУТЕР И ВАЙБКОДЕР === */
+    .footer-card { text-align: center; }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 22px 0 32px; }
+    .vibe-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 24px; }
+    .vibe-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px;
+      border: 2px solid var(--ink); background: var(--butter); color: var(--ink);
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700;
+      box-shadow: 0 4px 0 var(--ink); cursor: pointer; transition: 0.16s;
+    }
+    .vibe-btn:hover { background: var(--blush); transform: translateY(-2px) rotate(-1deg); box-shadow: 0 6px 0 var(--ink); }
+    .vibe-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .vibe-status { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); min-height: 18px; }
+
+    .pond-tip {
+      position: fixed; left: 18px; bottom: 16px; z-index: 45;
+      background: rgba(252, 253, 248, 0.9); border: 1.5px solid var(--line); border-radius: 999px;
+      padding: 5px 12px; font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted);
+      backdrop-filter: blur(6px);
+    }
+
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(30, 46, 36, 0.88); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 24px; z-index: 100; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 16px; border: 3px solid var(--card); }
+
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .hero-pond, .leaf-card { padding: 24px 18px; border-radius: 22px; }
+      .hero-grid, .split, .split.rev { grid-template-columns: 1fr; gap: 26px; }
+      .split.rev .stacks-wrap, .split.rev .vector-stage { order: -1; }
+      .wide-price-grid { grid-template-columns: 1fr; }
+      .card-stack { width: 144px; height: 264px; }
+      .doorhanger-item { padding-top: 86px; }
+      .leaflet-card { width: 148px; height: 214px; }
+      .leaflet-card[data-pos="0"] { transform: translate3d(-76px, 10px, 0) rotate(-7deg) scale(0.88); }
+      .leaflet-card[data-pos="2"] { transform: translate3d(76px, 10px, 0) rotate(7deg) scale(0.88); }
+      .compare-box { height: 270px; }
+      .misc-board { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px; min-height: auto; overflow: visible; }
+      .misc-item { position: relative; left: auto !important; top: auto !important; width: 100%; transform: none !important; cursor: pointer; }
+      .frog-dock { width: 96px; right: 10px; bottom: 8px; }
+      .frog-speech { bottom: 92px; width: 185px; font-size: 11px; }
+      .pond-tip { left: 10px; bottom: 10px; font-size: 9px; max-width: 60vw; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="pondCanvas"></canvas>
+  <div class="pond-tip">🐸 кликни по мушке или сделай двойной клик — лягушка поймает</div>
+
+  <!-- Живая лягушка-охотник на кувшинке -->
+  <div class="frog-dock" id="frogDock" title="Нажми на лягушку!">
+    <div class="frog-speech" id="frogSpeech">Ква! Поймаем все правки 🐸</div>
+    <svg viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Лягушка-дизайнер">
+      <!-- Зонтик из листика (появляется в дождик) -->
+      <g class="frog-umbrella">
+        <path d="M108 80 Q114 48 100 18" stroke="#3b7449" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M40 24 C56 -2, 118 -2, 138 22 C112 16, 70 16, 40 24 Z" fill="#599867" stroke="#1e2e24" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M90 18 L66 13 M92 16 L116 14" stroke="#3b7449" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+
+      <!-- Кувшинка -->
+      <path d="M16 106 C16 90, 44 82, 76 82 C108 82, 136 90, 136 106 C136 120, 110 126, 78 126 C46 126, 20 120, 16 106 Z" fill="#77b27d" stroke="#1e2e24" stroke-width="2.8"/>
+      <path d="M126 98 L104 104 L132 111" fill="#f1f5ea" stroke="#1e2e24" stroke-width="2.4" stroke-linejoin="round"/>
+
+      <!-- Пухлое тельце лягушки -->
+      <ellipse cx="75" cy="84" rx="44" ry="30" fill="#84c381" stroke="#1e2e24" stroke-width="3"/>
+      <!-- Светлое пузико -->
+      <ellipse cx="75" cy="94" rx="28" ry="15" fill="#e4f0cf"/>
+
+      <!-- Глазницы сверху -->
+      <circle id="fEyeL" cx="53" cy="54" r="14" fill="#84c381" stroke="#1e2e24" stroke-width="3"/>
+      <circle cx="53" cy="54" r="9.5" fill="#fff" stroke="#1e2e24" stroke-width="2"/>
+      <circle id="fPupilL" cx="53" cy="54" r="4.5" fill="#1e2e24"/>
+      <circle id="fShineL" cx="55" cy="52" r="1.7" fill="#fff"/>
+
+      <circle id="fEyeR" cx="97" cy="54" r="14" fill="#84c381" stroke="#1e2e24" stroke-width="3"/>
+      <circle cx="97" cy="54" r="9.5" fill="#fff" stroke="#1e2e24" stroke-width="2"/>
+      <circle id="fPupilR" cx="97" cy="54" r="4.5" fill="#1e2e24"/>
+      <circle id="fShineR" cx="99" cy="52" r="1.7" fill="#fff"/>
+
+      <!-- Румянец и широкая улыбка -->
+      <ellipse cx="44" cy="75" rx="7.5" ry="4.2" fill="#f497b6" opacity="0.85"/>
+      <ellipse cx="106" cy="75" rx="7.5" ry="4.2" fill="#f497b6" opacity="0.85"/>
+      <path d="M55 75 Q75 86 95 75" stroke="#1e2e24" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+
+      <!-- Лапки -->
+      <path d="M40 104 Q32 110 44 112 M110 104 Q118 110 106 112" stroke="#1e2e24" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="page-layer">
+    <!-- === ВЕРХНЯЯ ПАНЕЛЬ === -->
+    <nav class="nav-bar">
+      <div class="nav-inner">
+        <a href="#hero" class="brand">
+          <span class="brand-leaf">🐸 КВА</span>
+          ТВОЙ НИК
+        </a>
+
+        <div class="nav-links">
+          <a href="#vizitki">Визитки</a>
+          <a href="#flyers">Флаеры</a>
+          <a href="#booklets">Буклеты</a>
+          <a href="#vector">Вектор</a>
+          <a href="#misc">Мелочи</a>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="pill-btn" id="rainBtn">🌧️ Дождик</button>
+          <a href="#contacts" class="pill-btn" style="background:var(--butter)">Написать</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- === ГЛАВНЫЙ ЭКРАН === -->
+    <header class="hero" id="hero">
+      <div class="container">
+        <div class="hero-pond">
+          <div class="hero-top-row">
+            <span class="hero-tag">🌿 Графический дизайн • Беларусь • 2026</span>
+            <span class="bug-counter">🦟 Поймано правок: <span id="bugsCaught">0</span></span>
+          </div>
+
+          <div class="hero-grid">
+            <div>
+              <h1>Спокойный дизайн без <span>ква-дратных</span> пикселей</h1>
+              <p class="hero-lead">
+                Делаю визитки, еврофлаеры, дорхенгеры, буклеты в 3 сложения, отрисовку в вектор и штучную полиграфию. Готовлю макеты строго под требования типографий.
+              </p>
+              <div class="hero-btns">
+                <a href="#vizitki" class="btn">Смотреть работы ↓</a>
+                <a href="https://t.me/ТВОЙ_НИК" target="_blank" class="btn btn-light">Обсудить в Telegram</a>
+              </div>
+            </div>
+
+            <div class="hero-notes">
+              <div class="pond-note">
+                <div class="pond-ico">🖨️</div>
+                <div><b>Готово к печати</b><small>CMYK, 300 DPI, вылеты, кривые — без сюрпризов</small></div>
+              </div>
+              <div class="pond-note">
+                <div class="pond-ico">✒️</div>
+                <div><b>Ручная векторизация</b><small>Аккуратные узлы под плоттер, лазер и шелкографию</small></div>
+              </div>
+              <div class="pond-note">
+                <div class="pond-ico">🐸</div>
+                <div><b>Антистресс-подход</b><small>Кликай по летающим мушкам — лягушка съест все правки</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- === 1. ВИЗИТКИ === -->
+    <section class="reveal" id="vizitki">
+      <div class="container">
+        <div class="leaf-card split">
+          <div>
+            <div class="bc-stage" id="bcStage">
+              <div class="bc-card"><div class="ph-top"><span>01 / 90×50</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 01</div><img src="vizitka1.jpg" alt="Визитка 1" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>02 / 90×50</span><span class="ph-dot" style="background:var(--butter)"></span></div><div class="ph-title">Визитка 02</div><img src="vizitka2.jpg" alt="Визитка 2" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>03 / 90×50</span><span class="ph-dot" style="background:var(--coral)"></span></div><div class="ph-title">Визитка 03</div><img src="vizitka3.jpg" alt="Визитка 3" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>04 / 90×50</span><span class="ph-dot" style="background:var(--blush)"></span></div><div class="ph-title">Визитка 04</div><img src="vizitka4.jpg" alt="Визитка 4" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>05 / 90×50</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 05</div><img src="vizitka5.jpg" alt="Визитка 5" onerror="this.remove()"></div>
+            </div>
+            <div class="stage-controls">
+              <button type="button" class="circle-btn" onclick="stepCards(-1)">←</button>
+              <span class="stage-hint">Потяни мышкой • клик увеличит</span>
+              <button type="button" class="circle-btn" onclick="stepCards(1)">→</button>
+            </div>
+          </div>
+
+          <div class="price-scope">
+            <div class="sec-kicker">01 • Полиграфия</div>
+            <h2>Визитки</h2>
+            <p class="sec-desc">Уверенная композиция, читаемый шрифт и предсказуемый цвет после печати.</p>
+            <span class="prepress-note">Только дизайн и подготовка к печати • BYN</span>
+
+            <div class="price-list">
+              <div class="price-item" data-name="Односторонняя визитка (4+0)" data-price="35">
+                <div><div class="price-name">Односторонняя (4+0)</div><div class="price-note">2 концепции, 2 круга правок, CMYK + вылеты</div></div>
+                <div class="price-val">от 35 BYN</div>
+              </div>
+              <div class="price-item selected" data-name="Двусторонняя визитка (4+4)" data-price="50">
+                <div><div class="price-name">Двусторонняя (4+4)</div><div class="price-note">Дизайн обеих сторон + допечатная подготовка</div></div>
+                <div class="price-val">от 50 BYN</div>
+              </div>
+              <div class="price-item" data-name="Адаптация визитки на сотрудника" data-price="10">
+                <div><div class="price-name">Адаптация на сотрудника</div><div class="price-note">Замена ФИО и контактов в готовом макете</div></div>
+                <div class="price-val">от 10 BYN</div>
+              </div>
+            </div>
+
+            <div class="addons-row">
+              <button type="button" class="addon-chip" data-name="срочно за 24ч" data-price="20">+ Срочно 24ч (+20 BYN)</button>
+              <button type="button" class="addon-chip" data-name="маска под тиснение/лак" data-price="15">+ Тиснение / лак (+15 BYN)</button>
+            </div>
+
+            <div class="order-bar">
+              <div><div class="order-lbl">Ориентировочно</div><div class="order-sum">от 50 <span>BYN</span></div></div>
+              <a class="btn order-btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Заказать макет</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === 2. ЕВРОФЛАЕРЫ И ДОРХЕНГЕРЫ === -->
+    <section class="reveal" id="flyers">
+      <div class="container">
+        <div class="leaf-card split rev">
+          <div class="price-scope">
+            <div class="sec-kicker">02 • Раздатка</div>
+            <h2>Еврофлаеры и дорхенгеры</h2>
+            <p class="sec-desc">Форматы, которые сразу доносят оффер. Для дорхенгеров готовлю точный векторный штамп вырубки под ручку.</p>
+            <span class="prepress-note">Только дизайн и подготовка к печати • BYN</span>
+
+            <div class="price-list">
+              <div class="price-item" data-name="Еврофлаер 1 сторона (99×210)" data-price="55">
+                <div><div class="price-name">Еврофлаер (4+0)</div><div class="price-note">99×210 мм, 1 сторона, вылеты под обрез</div></div>
+                <div class="price-val">от 55 BYN</div>
+              </div>
+              <div class="price-item selected" data-name="Еврофлаер 2 стороны (99×210)" data-price="75">
+                <div><div class="price-name">Еврофлаер (4+4)</div><div class="price-note">Двусторонний дизайн + подготовка к типографии</div></div>
+                <div class="price-val">от 75 BYN</div>
+              </div>
+              <div class="price-item" data-name="Дорхенгер (2 стороны + контур вырубки)" data-price="70">
+                <div><div class="price-name">Дорхенгер (4+4)</div><div class="price-note">Дизайн обеих сторон + контур вырубки под ручку</div></div>
+                <div class="price-val">от 70 BYN</div>
+              </div>
+            </div>
+
+            <div class="order-bar">
+              <div><div class="order-lbl">Ориентировочно</div><div class="order-sum">от 75 <span>BYN</span></div></div>
+              <a class="btn order-btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Заказать макет</a>
+            </div>
+          </div>
+
+          <div class="stacks-wrap">
+            <div class="stacks-scene">
+              <div class="stack-col">
+                <div class="card-stack" title="Клик — перелистнуть">
+                  <div class="stack-item" data-pos="0"><div class="ph-top"><span>99×210</span><span class="ph-dot"></span></div><div class="ph-title">Еврофлаер 01</div><img src="flyer1.jpg" alt="Еврофлаер 1" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"><button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button></div>
+                  <div class="stack-item" data-pos="1"><div class="ph-top"><span>99×210</span><span class="ph-dot" style="background:var(--butter)"></span></div><div class="ph-title">Еврофлаер 02</div><img src="flyer2.jpg" alt="Еврофлаер 2" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"><button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button></div>
+                  <div class="stack-item" data-pos="2"><div class="ph-top"><span>99×210</span><span class="ph-dot" style="background:var(--coral)"></span></div><div class="ph-title">Еврофлаер 03</div><img src="flyer3.jpg" alt="Еврофлаер 3" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"><button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button></div>
+                </div>
+                <div class="stack-label">Еврофлаеры • клик листает</div>
+              </div>
+
+              <div class="stack-col">
+                <div class="card-stack" title="Клик — перелистнуть">
+                  <div class="stack-item doorhanger-item" data-pos="0">
+                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="#1e2e24" stroke-width="2.2"/></svg>
+                    <div class="ph-top"><span>Вырубка</span><span class="ph-dot" style="background:var(--blush)"></span></div><div class="ph-title">Дорхенгер 01</div>
+                    <img src="doorhanger1.jpg" alt="Дорхенгер 1" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">
+                    <button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button>
+                  </div>
+                  <div class="stack-item doorhanger-item" data-pos="1">
+                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="#1e2e24" stroke-width="2.2"/></svg>
+                    <div class="ph-top"><span>Вырубка</span><span class="ph-dot" style="background:var(--butter)"></span></div><div class="ph-title">Дорхенгер 02</div>
+                    <img src="doorhanger2.jpg" alt="Дорхенгер 2" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">
+                    <button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button>
+                  </div>
+                  <div class="stack-item doorhanger-item" data-pos="2">
+                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="#1e2e24" stroke-width="2.2"/></svg>
+                    <div class="ph-top"><span>Вырубка</span><span class="ph-dot"></span></div><div class="ph-title">Дорхенгер 03</div>
+                    <img src="doorhanger3.jpg" alt="Дорхенгер 3" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">
+                    <button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button>
+                  </div>
+                </div>
+                <div class="stack-label">Дорхенгеры • клик листает</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === 3. ЛИСТОВКИ И ЕВРОБУКЛЕТЫ === -->
+    <section class="reveal" id="booklets">
+      <div class="container">
+        <div class="leaf-card split">
+          <div class="booklet-stage">
+            <div class="trifold-scene folded" id="trifoldScene" title="Клик — развернуть или сложить">
+              <div class="trifold-wrap" id="trifoldWrap">
+                <div class="tri-panel p-left"><div class="tri-ph"><span class="tri-num">97 мм</span><div class="tri-heading">Клапан</div></div><div class="tri-ph tri-lines"><span style="width:85%"></span><span style="width:65%"></span><span style="width:74%"></span></div></div>
+                <div class="tri-panel p-mid"><div class="tri-ph"><span class="tri-num">100 мм</span><div class="tri-heading">Центр</div></div><div class="tri-ph tri-lines"><span style="width:90%"></span><span style="width:75%"></span><span style="width:60%"></span></div></div>
+                <div class="tri-panel p-right"><div class="tri-ph"><span class="tri-num">100 мм</span><div class="tri-heading">Обложка</div></div><div class="tri-ph tri-lines"><span style="width:70%"></span><span style="width:88%"></span><span style="width:50%"></span></div></div>
+              </div>
+            </div>
+
+            <div class="leaflets-deck" id="leafletsDeck">
+              <div class="leaflet-card" data-pos="0"><div class="ph-top"><span>A5</span><span class="ph-dot"></span></div><div class="ph-title">Листовка 01</div><img src="listovka1.jpg" alt="Листовка 1" onerror="this.remove()"></div>
+              <div class="leaflet-card" data-pos="1"><div class="ph-top"><span>A4</span><span class="ph-dot" style="background:var(--coral)"></span></div><div class="ph-title">Листовка 02</div><img src="listovka2.jpg" alt="Листовка 2" onerror="this.remove()"></div>
+              <div class="leaflet-card" data-pos="2"><div class="ph-top"><span>A5</span><span class="ph-dot" style="background:var(--butter)"></span></div><div class="ph-title">Листовка 03</div><img src="listovka3.jpg" alt="Листовка 3" onerror="this.remove()"></div>
+            </div>
+
+            <div class="stage-controls">
+              <button type="button" class="mini-btn active" id="tabBooklet" onclick="switchPrintView('booklet')">Буклет 3x</button>
+              <button type="button" class="mini-btn" id="tabLeaflet" onclick="switchPrintView('leaflet')">Листовки</button>
+              <button type="button" class="mini-btn" id="foldToggleBtn" onclick="toggleFold()">Развернуть</button>
+              <button type="button" class="circle-btn" id="nextBookletBtn" onclick="cycleBooklet()" title="Другой буклет">↻</button>
+            </div>
+          </div>
+
+          <div class="price-scope">
+            <div class="sec-kicker">03 • Многополоска</div>
+            <h2>Листовки и буклеты</h2>
+            <p class="sec-desc">Удобная иерархия для прайсов и описаний. В евробуклетах на 3 сложения точно рассчитываю полосы под фальцовку (97–100–100 мм).</p>
+            <span class="prepress-note">Только дизайн и подготовка к печати • BYN</span>
+
+            <div class="price-list">
+              <div class="price-item" data-name="Листовка А6 / А5" data-price="55">
+                <div><div class="price-name">Листовка А6 / А5</div><div class="price-note">1 сторона от 55 BYN, 2 стороны от 75 BYN</div></div>
+                <div class="price-val">от 55 BYN</div>
+              </div>
+              <div class="price-item" data-name="Листовка А4" data-price="75">
+                <div><div class="price-name">Листовка А4</div><div class="price-note">Рекламный лист, афиша или прайс (4+0 / 4+4)</div></div>
+                <div class="price-val">от 75 BYN</div>
+              </div>
+              <div class="price-item selected" data-name="Евробуклет А4 в 3 сложения (6 полос)" data-price="120">
+                <div><div class="price-name">Евробуклет (3 сложения)</div><div class="price-note">А4, 2 фальца, 6 полос + разметка под биговку</div></div>
+                <div class="price-val">от 120 BYN</div>
+              </div>
+            </div>
+
+            <div class="order-bar">
+              <div><div class="order-lbl">Ориентировочно</div><div class="order-sum">от 120 <span>BYN</span></div></div>
+              <a class="btn order-btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Заказать макет</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === 4. ОТРИСОВКА В ВЕКТОР === -->
+    <section class="reveal" id="vector">
+      <div class="container">
+        <div class="leaf-card split rev">
+          <div class="price-scope">
+            <div class="sec-kicker">04 • Векторизация</div>
+            <h2>Отрисовка в вектор</h2>
+            <p class="sec-desc">Превращаю размытые картинки, старые логотипы и фото на телефон в идеальные кривые Безье — вручную и без лишних узлов.</p>
+            <span class="prepress-note">CDR • AI • EPS • SVG • PDF под печать, плоттер и лазер</span>
+
+            <div class="price-list">
+              <div class="price-item" data-name="Векторизация простая" data-price="25">
+                <div><div class="price-name">Простая отрисовка</div><div class="price-note">Геометрический логотип, иконка, надпись или контур</div></div>
+                <div class="price-val">от 25 BYN</div>
+              </div>
+              <div class="price-item selected" data-name="Векторизация средней сложности" data-price="45">
+                <div><div class="price-name">Средняя сложность</div><div class="price-note">Лого с деталями, печать, штамп, эмблема или схема</div></div>
+                <div class="price-val">от 45 BYN</div>
+              </div>
+              <div class="price-item" data-name="Векторизация сложная (иллюстрация / герб)" data-price="80">
+                <div><div class="price-name">Сложная иллюстрация</div><div class="price-note">Много деталей, градиенты, орнамент, отрисовка с фото</div></div>
+                <div class="price-val">от 80 BYN</div>
+              </div>
+            </div>
+
+            <div class="addons-row">
+              <button type="button" class="addon-chip" data-name="контур под плоттер/лазер" data-price="15">+ Контур плоттер/лазер (+15 BYN)</button>
+              <button type="button" class="addon-chip" data-name="срочно за 24ч" data-price="20">+ Срочно 24ч (+20 BYN)</button>
+            </div>
+
+            <div class="order-bar">
+              <div><div class="order-lbl">Ориентировочно</div><div class="order-sum">от 45 <span>BYN</span></div></div>
+              <a class="btn order-btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Отправить файл</a>
+            </div>
+          </div>
+
+          <div class="vector-stage">
+            <div class="compare-box" id="compareBox">
+              <span class="compare-badge badge-before">Мыльный JPG</span>
+              <span class="compare-badge badge-after">Чистый вектор 🌿</span>
+              <div class="compare-layer compare-after"><img class="compare-photo" id="vecImgAfter" alt="Вектор"><div class="compare-svg" id="vecSvgAfter"></div></div>
+              <div class="compare-layer compare-before"><img class="compare-photo" id="vecImgBefore" alt="Растр"><div class="compare-svg" id="vecSvgBefore"></div></div>
+              <div class="compare-line"><div class="compare-knob">↔</div></div>
+            </div>
+            <div class="stage-controls">
+              <button type="button" class="mini-btn active" onclick="setVectorExample(0, this)">Жабка</button>
+              <button type="button" class="mini-btn" onclick="setVectorExample(1, this)">Ботаника</button>
+              <button type="button" class="mini-btn" onclick="setVectorExample(2, this)">Штамп</button>
+              <button type="button" class="mini-btn active" id="toggleNodesBtn" onclick="toggleVecNodes(this)">Узлы</button>
+              <button type="button" class="mini-btn" id="toggleWireBtn" onclick="toggleWireframe(this)">Каркас</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === 5. ПРОЧЕЕ РАЗНОЕ === -->
+    <section class="reveal" id="misc">
+      <div class="container">
+        <div class="leaf-card">
+          <div class="misc-head">
+            <div>
+              <div class="sec-kicker">05 • Болотце мелочей</div>
+              <h2>Прочее разное</h2>
+              <p class="sec-desc" style="margin-bottom:0; max-width:540px;">Календарики, открытки, сертификаты, стикерпаки и нестандартные штучные заказы. Карточки можно перетаскивать мышкой!</p>
+            </div>
+            <button type="button" class="mini-btn" onclick="scatterMisc()">🌿 Перемешать</button>
+          </div>
+
+          <div class="misc-board" id="miscStage">
+            <div class="misc-item"><div class="misc-thumb" style="--tint:#d8ebd2"><span class="misc-ph">70×100</span><img src="misc1.jpg" alt="Календарик" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Календарик</div><div class="misc-title">Карманный 2027</div></div></div>
+            <div class="misc-item"><div class="misc-thumb" style="--tint:#fbe2ea"><span class="misc-ph">Открытка</span><img src="misc2.jpg" alt="Открытка" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Праздник</div><div class="misc-title">Открытка 4+4</div></div></div>
+            <div class="misc-item"><div class="misc-thumb" style="--tint:#fbf0cc"><span class="misc-ph">Сертификат</span><img src="misc3.jpg" alt="Сертификат" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Подарок</div><div class="misc-title">Сертификат</div></div></div>
+            <div class="misc-item"><div class="misc-thumb" style="--tint:#dceee8"><span class="misc-ph">Домик</span><img src="misc4.jpg" alt="Календарь-домик" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Настольный</div><div class="misc-title">Календарь-домик</div></div></div>
+            <div class="misc-item"><div class="misc-thumb" style="--tint:#f9e1d8"><span class="misc-ph">Стикеры</span><img src="misc5.jpg" alt="Стикерпак" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Контур реза</div><div class="misc-title">Стикерпак</div></div></div>
+            <div class="misc-item"><div class="misc-thumb" style="--tint:#e4edd9"><span class="misc-ph">Приглашение</span><img src="misc6.jpg" alt="Приглашение" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Событие</div><div class="misc-title">Приглашение</div></div></div>
+          </div>
+
+          <div class="price-scope">
+            <span class="prepress-note">Только дизайн и допечатная подготовка • BYN</span>
+            <div class="price-list wide-price-grid">
+              <div class="price-item selected" data-name="Календарик / открытка / стикер" data-price="40">
+                <div><div class="price-name">Календарик / открытка</div><div class="price-note">Карманный календарь, открытка или наклейка с контуром реза</div></div>
+                <div class="price-val">от 40 BYN</div>
+              </div>
+              <div class="price-item" data-name="Подарочный сертификат / приглашение" data-price="60">
+                <div><div class="price-name">Сертификат / приглашение</div><div class="price-note">Двусторонний макет + техническая подготовка к печати</div></div>
+                <div class="price-val">от 60 BYN</div>
+              </div>
+              <div class="price-item" data-name="Календарь-домик или квартальный" data-price="85">
+                <div><div class="price-name">Календарь-домик / кварт.</div><div class="price-note">Шапка, рекламные поля, сетка и раскладка под сборку</div></div>
+                <div class="price-val">от 85 BYN</div>
+              </div>
+            </div>
+            <div class="order-bar">
+              <div><div class="order-lbl">Ориентировочно</div><div class="order-sum">от 40 <span>BYN</span></div></div>
+              <a class="btn order-btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Обсудить задачу</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- === КОНТАКТЫ + ВАЙБКОДЕР === -->
+    <section id="contacts">
+      <div class="container">
+        <div class="leaf-card footer-card">
+          <div class="sec-kicker">06 • На связи</div>
+          <h2>Присылайте задачу в работу</h2>
+          <p class="sec-desc" style="max-width:480px; margin:0 auto;">Напишите формат, сроки и требования типографии — подскажу стоимость и аккуратно всё соберу.</p>
+          <div class="footer-links">
+            <a class="btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Telegram</a>
+            <a class="btn btn-light" href="mailto:твой@email.com">Email</a>
+            <a class="btn btn-light" href="https://behance.net/ТВОЙ_НИК" target="_blank">Behance</a>
+          </div>
+
+          <div class="mono" style="font-size:12px; color:var(--muted);">🌿 ИМЯ ФАМИЛИЯ • 2026 🌿</div>
+
+          <div class="vibe-wrap">
+            <button type="button" class="vibe-btn" id="vibeBtn">⚡ да, я вайбкодер и горжусь этим</button>
+            <div class="vibe-status" id="vibeStatus">нажми, чтобы лягушка подпрыгнула от гордости</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightbox-img" src="" alt=""></div>
+
+  <script>
+    const TELEGRAM_USER = "ТВОЙ_НИК"; // Укажи свой логин в Telegram без @
+
+    // === 1. ЛЯГУШКА, МУШКИ-ПРАВКИ, ЯЗЫК И УЮТНЫЙ ДОЖДИК ===
+    const canvas = document.getElementById('pondCanvas'), ctx = canvas.getContext('2d');
+    const frogDock = document.getElementById('frogDock');
+    const frogSpeech = document.getElementById('frogSpeech');
+    const bugsCaughtEl = document.getElementById('bugsCaught');
+    const fEyeL = document.getElementById('fEyeL'), fPupilL = document.getElementById('fPupilL'), fShineL = document.getElementById('fShineL');
+    const fEyeR = document.getElementById('fEyeR'), fPupilR = document.getElementById('fPupilR'), fShineR = document.getElementById('fShineR');
+
+    const BUG_LABELS = ['поиграть со шрифтом', 'лого побольше!', 'срочно вчера', 'в RGB прокатит?', 'а можно бесплатно?', 'микро-правка'];
+    const FROG_QUOTES = [
+      'Ам! Правка съедена 🐸', 'Вкусный был баг, давай ещё!', 'Шрифты в кривых — сплю спокойно',
+      'Ква-лифицированный дизайн ✨', 'Одобрено Советом Кувшинок 🌿', 'Не переживай, всё в CMYK!'
+    ];
+
+    let bugs = [], raindrops = [], ripples = [], bursts = [];
+    let tongue = null, bugsCaught = 0, speechTimer = null, isRaining = false;
+
+    function spawnBug() {
+      const w = window.innerWidth, h = window.innerHeight;
+      return {
+        x: Math.random() * w, y: 80 + Math.random() * (h - 200),
+        vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.1,
+        phase: Math.random() * Math.PI * 2,
+        label: BUG_LABELS[Math.floor(Math.random() * BUG_LABELS.length)],
+        caught: false
+      };
+    }
+
+    function resizePond() {
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      if (bugs.length === 0) bugs = Array.from({ length: 5 }, spawnBug);
+      raindrops = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        len: 10 + Math.random() * 14, spd: 5.5 + Math.random() * 4
+      }));
+    }
+    resizePond(); window.addEventListener('resize', resizePond);
+
+    function sayFrog(text) {
+      frogSpeech.textContent = text;
+      frogSpeech.classList.add('show');
+      clearTimeout(speechTimer);
+      speechTimer = setTimeout(() => frogSpeech.classList.remove('show'), 2500);
+    }
+
+    function moveFrogEye(eyeEl, pEl, sEl, bx, by, mx, my) {
+      const r = eyeEl.getBoundingClientRect();
+      const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
+      const ang = Math.atan2(dy, dx), dist = Math.min(3.4, Math.hypot(dx, dy) / 40);
+      const ox = Math.cos(ang) * dist, oy = Math.sin(ang) * dist;
+      pEl.setAttribute('cx', (bx + ox).toFixed(2)); pEl.setAttribute('cy', (by + oy).toFixed(2));
+      sEl.setAttribute('cx', (bx + ox + 1.8).toFixed(2)); sEl.setAttribute('cy', (by + oy - 2).toFixed(2));
+    }
+
+    window.addEventListener('mousemove', e => {
+      moveFrogEye(fEyeL, fPupilL, fShineL, 53, 54, e.clientX, e.clientY);
+      moveFrogEye(fEyeR, fPupilR, fShineR, 97, 54, e.clientX, e.clientY);
+    }, { passive: true });
+
+    function shootTongue(tx, ty, targetBug) {
+      const r = frogDock.getBoundingClientRect();
+      tongue = {
+        sx: r.left + r.width * 0.5, sy: r.top + r.height * 0.58,
+        tx, ty, progress: 0, phase: 'out', bug: targetBug || null
+      };
+      if (targetBug) targetBug.caught = true;
+    }
+
+    // Клик по мушке или двойной клик по экрану запускает язык лягушки
+    window.addEventListener('click', e => {
+      if (e.target.closest('#frogDock')) return;
+      for (const b of bugs) {
+        if (!b.caught && Math.hypot(b.x - e.clientX, b.y - e.clientY) < 34) {
+          shootTongue(b.x, b.y, b);
+          return;
+        }
+      }
+    });
+    window.addEventListener('dblclick', e => {
+      if (e.target.closest('button, a, .compare-box, .bc-stage, .card-stack, #frogDock')) return;
+      shootTongue(e.clientX, e.clientY, null);
+    });
+
+    frogDock.addEventListener('click', () => {
+      frogDock.classList.add('hop');
+      setTimeout(() => frogDock.classList.remove('hop'), 320);
+      sayFrog(isRaining ? 'Под листиком так уютно! 🌧️🌿' : FROG_QUOTES[Math.floor(Math.random() * FROG_QUOTES.length)]);
+      const r = frogDock.getBoundingClientRect();
+      spawnBurst(r.left + r.width / 2, r.top + 10, ['🌿', '✨', 'ква!', '💚'], 8);
+    });
+
+    document.getElementById('rainBtn').addEventListener('click', function() {
+      isRaining = document.body.classList.toggle('rain-mode');
+      this.classList.toggle('active', isRaining);
+      this.textContent = isRaining ? '☀️ Солнышко' : '🌧️ Дождик';
+      sayFrog(isRaining ? 'О, дождик! Достаю зонтик 🌿' : 'Ура, снова солнышко! ☀️');
+    });
+
+    function spawnBurst(x, y, symbols, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = -Math.PI * Math.random() - (Math.random() - 0.5) * 0.7, spd = 2.5 + Math.random() * 4.2;
+        bursts.push({
+          x: x + (Math.random() - 0.5) * 36, y,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.8,
+          text: symbols[Math.floor(Math.random() * symbols.length)],
+          alpha: 1, rot: (Math.random() - 0.5) * 0.4
+        });
+      }
+    }
+
+    function renderPond(time) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Дождь и круги на воде
+      if (isRaining) {
+        ctx.strokeStyle = 'rgba(59, 116, 73, 0.34)';
+        ctx.lineWidth = 1.3;
+        raindrops.forEach(d => {
+          d.y += d.spd; d.x -= 1.1;
+          if (d.y > canvas.height) {
+            if (Math.random() < 0.22) ripples.push({ x: d.x, y: canvas.height - 14 - Math.random() * 50, r: 2, maxR: 34, alpha: 0.45 });
+            d.y = -20; d.x = Math.random() * (canvas.width + 80);
+          }
+          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2.4, d.y + d.len); ctx.stroke();
+        });
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i]; rp.r += 0.9; rp.alpha *= 0.95;
+        if (rp.alpha < 0.02 || rp.r > rp.maxR) { ripples.splice(i, 1); continue; }
+        ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(59, 116, 73, ${rp.alpha.toFixed(3)})`; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+
+      // Мушки-правки
+      bugs.forEach(b => {
+        if (!b.caught) {
+          b.vx += (Math.random() - 0.5) * 0.14; b.vy += (Math.random() - 0.5) * 0.14;
+          const spd = Math.hypot(b.vx, b.vy);
+          if (spd > 1.5) { b.vx = (b.vx / spd) * 1.5; b.vy = (b.vy / spd) * 1.5; }
+          b.x += b.vx; b.y += b.vy;
+          if (b.x < 30 || b.x > canvas.width - 30) b.vx *= -1;
+          if (b.y < 70 || b.y > canvas.height - 140) b.vy *= -1;
+        }
+        const wing = Math.sin(time * 0.035 + b.phase) * 5;
+        ctx.save(); ctx.translate(b.x, b.y);
+        // Крылышки
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.strokeStyle = '#1e2e24'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(-4, -4 + wing * 0.2, 5, 3, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(4, -4 - wing * 0.2, 5, 3, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Тельце
+        ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fillStyle = '#1e2e24'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fillStyle = '#f6d365'; ctx.fill();
+        // Крошечная подпись «правки»
+        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(30, 46, 36, 0.52)';
+        ctx.fillText(b.label, 9, 3);
+        ctx.restore();
+      });
+
+      // Анимация языка лягушки
+      if (tongue) {
+        const r = frogDock.getBoundingClientRect();
+        tongue.sx = r.left + r.width * 0.5; tongue.sy = r.top + r.height * 0.58;
+        if (tongue.phase === 'out') {
+          tongue.progress += 0.16;
+          if (tongue.progress >= 1) {
+            tongue.progress = 1; tongue.phase = 'in';
+            ripples.push({ x: tongue.tx, y: tongue.ty, r: 4, maxR: 46, alpha: 0.6 });
+          }
+        } else {
+          tongue.progress -= 0.11;
+          if (tongue.progress <= 0) {
+            if (tongue.bug) {
+              bugs = bugs.filter(b => b !== tongue.bug);
+              setTimeout(() => bugs.push(spawnBug()), 1800);
+              bugsCaught++;
+              if (bugsCaughtEl) bugsCaughtEl.textContent = bugsCaught;
+              sayFrog(`Ам! «${tongue.bug.label}» съедена 🐸`);
+              spawnBurst(tongue.sx, tongue.sy - 20, ['✨', '💚', 'АМ!'], 6);
+            } else {
+              sayFrog('Ква! Мимо, но размялась 😄');
+            }
+            frogDock.classList.add('gulp');
+            setTimeout(() => frogDock.classList.remove('gulp'), 220);
+            tongue = null;
+          }
+        }
+
+        if (tongue) {
+          const ex = tongue.sx + (tongue.tx - tongue.sx) * tongue.progress;
+          const ey = tongue.sy + (tongue.ty - tongue.sy) * tongue.progress;
+          if (tongue.bug && tongue.phase === 'in') { tongue.bug.x = ex; tongue.bug.y = ey; }
+
+          ctx.beginPath(); ctx.moveTo(tongue.sx, tongue.sy); ctx.lineTo(ex, ey);
+          ctx.strokeStyle = '#1e2e24'; ctx.lineWidth = 9.5; ctx.lineCap = 'round'; ctx.stroke();
+          ctx.strokeStyle = '#f497b6'; ctx.lineWidth = 6; ctx.stroke();
+          ctx.beginPath(); ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#f497b6'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1e2e24'; ctx.stroke();
+        }
+      }
+
+      // Салют частиц
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const p = bursts[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.alpha -= 0.015;
+        if (p.alpha <= 0) { bursts.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.globalAlpha = p.alpha; ctx.fillStyle = '#1e2e24';
+        ctx.font = '700 13px "JetBrains Mono", sans-serif'; ctx.fillText(p.text, 0, 0);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderPond);
+    }
+    requestAnimationFrame(renderPond);
+
+    // === 2. ВИЗИТКИ (3D КАРУСЕЛЬ) ===
+    function openCardImg(el) {
+      const img = el.querySelector('img');
+      if (img && img.naturalWidth > 0) {
+        document.getElementById('lightbox-img').src = img.src;
+        document.getElementById('lightbox').classList.add('open');
+      }
+    }
+
+    (function initCardDeck() {
+      const stage = document.getElementById('bcStage');
+      const cards = Array.from(stage.querySelectorAll('.bc-card')), n = cards.length;
+      let pos = 0, targetPos = 0, dragging = false, lastX = 0, dragDist = 0, paused = false;
+
+      window.stepCards = dir => { targetPos += dir; };
+      stage.addEventListener('mouseenter', () => { paused = true; });
+      stage.addEventListener('mouseleave', () => { paused = false; });
+      stage.addEventListener('pointerdown', e => { dragging = true; dragDist = 0; lastX = e.clientX; stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId); });
+      stage.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; dragDist += Math.abs(dx); targetPos -= dx * 0.0065; });
+      const endDrag = () => { if (!dragging) return; dragging = false; stage.classList.remove('dragging'); targetPos = Math.round(targetPos); };
+      stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+
+      cards.forEach((card, i) => {
+        card.addEventListener('click', () => {
+          if (dragDist > 8) return;
+          const active = ((Math.round(targetPos) % n) + n) % n;
+          if (active === i) openCardImg(card);
+          else { let diff = i - active; if (diff > n / 2) diff -= n; if (diff < -n / 2) diff += n; targetPos += diff; }
+        });
+      });
+
+      function render() {
+        if (!dragging && !paused) targetPos += 0.0022;
+        pos += (targetPos - pos) * 0.1;
+        const spread = Math.min(175, stage.clientWidth * 0.27);
+        cards.forEach((card, i) => {
+          let d = ((i - pos) % n + n) % n; if (d > n / 2) d -= n;
+          const absD = Math.abs(d);
+          card.style.transform = `translate3d(${(d * spread).toFixed(1)}px, ${(absD * 10).toFixed(1)}px, ${(-absD * 110).toFixed(1)}px) rotateY(${(-d * 24).toFixed(1)}deg) rotateZ(${(d * 3).toFixed(1)}deg) scale(${Math.max(0.72, 1 - absD * 0.12).toFixed(3)})`;
+          card.style.opacity = Math.max(0, 1 - absD * 0.36).toFixed(3);
+          card.style.zIndex = Math.round(50 - absD * 10);
+          card.style.pointerEvents = absD < 2.2 ? 'auto' : 'none';
+        });
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    // === 3. СТОПКИ ФЛАЕРОВ И ДОРХЕНГЕРОВ ===
+    document.querySelectorAll('.card-stack').forEach(stack => {
+      stack.addEventListener('click', () => {
+        const items = Array.from(stack.querySelectorAll('.stack-item')), n = items.length;
+        items.forEach(item => { item.dataset.pos = (Number(item.dataset.pos) - 1 + n) % n; });
+      });
+    });
+
+    // === 4. 3D-БУКЛЕТ И ЛИСТОВКИ ===
+    const bookletFiles = ['buklet1.jpg', 'buklet2.jpg', 'buklet3.jpg'];
+    let curBooklet = 0;
+
+    function loadBookletSpread(idx) {
+      const wrap = document.getElementById('trifoldWrap'), panels = wrap.querySelectorAll('.tri-panel');
+      const testImg = new Image();
+      testImg.onload = () => { panels.forEach(p => { p.style.backgroundImage = `url('${bookletFiles[idx]}')`; }); wrap.classList.add('img-loaded'); };
+      testImg.onerror = () => {
+        panels.forEach(p => { p.style.backgroundImage = ''; }); wrap.classList.remove('img-loaded');
+        wrap.querySelector('.p-left .tri-heading').textContent = `Буклет 0${idx + 1} • Клапан`;
+        wrap.querySelector('.p-mid .tri-heading').textContent = `Буклет 0${idx + 1} • Центр`;
+        wrap.querySelector('.p-right .tri-heading').textContent = `Буклет 0${idx + 1} • Обложка`;
+      };
+      testImg.src = bookletFiles[idx];
+    }
+    loadBookletSpread(0);
+
+    window.toggleFold = () => {
+      const folded = document.getElementById('trifoldScene').classList.toggle('folded');
+      document.getElementById('foldToggleBtn').textContent = folded ? 'Развернуть' : 'Сложить (3D)';
+    };
+    document.getElementById('trifoldScene').addEventListener('click', toggleFold);
+    window.cycleBooklet = () => { curBooklet = (curBooklet + 1) % bookletFiles.length; loadBookletSpread(curBooklet); };
+    window.switchPrintView = mode => {
+      const isB = mode === 'booklet';
+      document.getElementById('trifoldScene').classList.toggle('hidden', !isB);
+      document.getElementById('leafletsDeck').classList.toggle('active', !isB);
+      document.getElementById('tabBooklet').classList.toggle('active', isB);
+      document.getElementById('tabLeaflet').classList.toggle('active', !isB);
+      document.getElementById('foldToggleBtn').style.display = isB ? '' : 'none';
+      document.getElementById('nextBookletBtn').style.display = isB ? '' : 'none';
+    };
+
+    (function initLeafletsDeck() {
+      const cards = Array.from(document.querySelectorAll('#leafletsDeck .leaflet-card'));
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          const pos = Number(card.dataset.pos);
+          if (pos === 1) {
+            const img = card.querySelector('img');
+            if (img && img.naturalWidth > 0) openCardImg(card);
+            else cards.forEach(c => { c.dataset.pos = (Number(c.dataset.pos) + 1) % 3; });
+          } else {
+            const dir = pos === 0 ? 1 : 2;
+            cards.forEach(c => { c.dataset.pos = (Number(c.dataset.pos) + dir) % 3; });
+          }
+        });
+      });
+    })();
+
+    // === 5. ОТРИСОВКА В ВЕКТОР ===
+    const VECTOR_EXAMPLES = [
+      {
+        before: 'vector1-before.jpg', after: 'vector1-after.jpg',
+        svg: `<svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse class="vec-shape" cx="130" cy="126" rx="76" ry="50" fill="#84c381" stroke="#1e2e24" stroke-width="4"/>
+          <circle class="vec-shape" cx="92" cy="74" r="22" fill="#84c381" stroke="#1e2e24" stroke-width="4"/>
+          <circle class="vec-shape" cx="168" cy="74" r="22" fill="#84c381" stroke="#1e2e24" stroke-width="4"/>
+          <circle class="vec-shape" cx="92" cy="74" r="9" fill="#1e2e24"/><circle class="vec-shape" cx="168" cy="74" r="9" fill="#1e2e24"/>
+          <path class="vec-shape" d="M98 124 Q130 144 162 124" stroke="#1e2e24" stroke-width="4" stroke-linecap="round"/>
+          <g class="vec-nodes">
+            <line x1="92" y1="52" x2="168" y2="52" stroke="#e76f51" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <circle cx="92" cy="52" r="3.6" fill="#e76f51"/><circle cx="168" cy="52" r="3.6" fill="#e76f51"/>
+            <rect x="50" y="122" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+            <rect x="202" y="122" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+            <rect x="126" y="172" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+          </g>
+        </svg>`
+      },
+      {
+        before: 'vector2-before.jpg', after: 'vector2-after.jpg',
+        svg: `<svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="vec-shape" d="M130 182 C70 156, 54 96, 130 34 C206 96, 190 156, 130 182 Z" fill="#a8d8a2" stroke="#1e2e24" stroke-width="4" stroke-linejoin="round"/>
+          <path class="vec-shape" d="M130 36 V196 M130 94 L94 74 M130 124 L166 102 M130 148 L96 130" stroke="#1e2e24" stroke-width="3.5" stroke-linecap="round"/>
+          <g class="vec-nodes">
+            <rect x="126" y="30" width="8" height="8" fill="#fff" stroke="#e76f51" stroke-width="2"/>
+            <rect x="126" y="178" width="8" height="8" fill="#fff" stroke="#e76f51" stroke-width="2"/>
+            <rect x="66" y="110" width="8" height="8" fill="#fff" stroke="#e76f51" stroke-width="2"/>
+            <rect x="186" y="110" width="8" height="8" fill="#fff" stroke="#e76f51" stroke-width="2"/>
+          </g>
+        </svg>`
+      },
+      {
+        before: 'vector3-before.jpg', after: 'vector3-after.jpg',
+        svg: `<svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle class="vec-shape" cx="130" cy="110" r="74" fill="#f6d365" stroke="#1e2e24" stroke-width="4"/>
+          <circle class="vec-shape" cx="130" cy="110" r="58" fill="#fcfdf8" stroke="#1e2e24" stroke-width="2" stroke-dasharray="6 4"/>
+          <path class="vec-shape" d="M130 62 L141 96 H176 L148 117 L158 150 L130 130 L102 150 L112 117 L84 96 H119 Z" fill="#e76f51" stroke="#1e2e24" stroke-width="3" stroke-linejoin="round"/>
+          <g class="vec-nodes">
+            <rect x="126" y="32" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+            <rect x="200" y="106" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+            <rect x="126" y="180" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+            <rect x="52" y="106" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+          </g>
+        </svg>`
+      }
+    ];
+
+    window.setVectorExample = function(idx, btn) {
+      const ex = VECTOR_EXAMPLES[idx];
+      if (btn) {
+        btn.parentElement.querySelectorAll('.mini-btn:not(#toggleNodesBtn):not(#toggleWireBtn)').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('vecSvgBefore').innerHTML = ex.svg;
+      document.getElementById('vecSvgAfter').innerHTML = ex.svg;
+      const imgB = document.getElementById('vecImgBefore'), imgA = document.getElementById('vecImgAfter');
+      imgB.classList.remove('loaded'); imgA.classList.remove('loaded');
+      const testB = new Image(), testA = new Image();
+      testB.onload = () => { imgB.src = ex.before; imgB.classList.add('loaded'); };
+      testA.onload = () => { imgA.src = ex.after; imgA.classList.add('loaded'); };
+      testB.src = ex.before; testA.src = ex.after;
+    };
+    setVectorExample(0);
+
+    window.toggleVecNodes = btn => btn.classList.toggle('active', !document.getElementById('compareBox').classList.toggle('hide-nodes'));
+    window.toggleWireframe = btn => btn.classList.toggle('active', document.getElementById('compareBox').classList.toggle('wireframe'));
+
+    (function initCompareSlider() {
+      const box = document.getElementById('compareBox');
+      let dragging = false;
+      const setPos = x => { const r = box.getBoundingClientRect(); box.style.setProperty('--pos', Math.max(6, Math.min(94, ((x - r.left) / r.width) * 100)).toFixed(2) + '%'); };
+      box.addEventListener('pointerdown', e => { dragging = true; setPos(e.clientX); box.setPointerCapture(e.pointerId); });
+      box.addEventListener('pointermove', e => { if (dragging) setPos(e.clientX); });
+      const stop = () => { dragging = false; };
+      box.addEventListener('pointerup', stop); box.addEventListener('pointercancel', stop);
+    })();
+
+    // === 6. БОЛОТЦЕ МЕЛОЧЕЙ (ПЕРЕТАСКИВАНИЕ) ===
+    const miscSlots = [{ l: 3, t: 8, r: -4 }, { l: 27, t: 4, r: 3 }, { l: 52, t: 10, r: -3 }, { l: 74, t: 5, r: 5 }, { l: 16, t: 49, r: 4 }, { l: 44, t: 50, r: -4 }];
+    let topMiscZ = 5;
+
+    function placeMisc(randomize) {
+      const items = Array.from(document.querySelectorAll('#miscStage .misc-item')), slots = [...miscSlots];
+      if (randomize) slots.sort(() => Math.random() - 0.5);
+      items.forEach((el, i) => {
+        const s = slots[i % slots.length];
+        const jx = randomize ? (Math.random() * 5 - 2.5) : 0, jy = randomize ? (Math.random() * 6 - 3) : 0, jr = randomize ? (Math.random() * 14 - 7) : s.r;
+        el.style.left = Math.max(2, Math.min(76, s.l + jx)) + '%';
+        el.style.top = Math.max(4, Math.min(52, s.t + jy)) + '%';
+        el.style.transform = `rotate(${jr.toFixed(1)}deg)`;
+      });
+    }
+    placeMisc(false);
+    window.scatterMisc = () => placeMisc(true);
+
+    document.querySelectorAll('#miscStage .misc-item').forEach(el => {
+      const stage = document.getElementById('miscStage');
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = 0;
+      el.addEventListener('pointerdown', e => {
+        if (window.innerWidth <= 960) return;
+        dragging = true; moved = 0;
+        const sr = stage.getBoundingClientRect(), er = el.getBoundingClientRect();
+        startX = e.clientX; startY = e.clientY; origLeft = er.left - sr.left; origTop = er.top - sr.top;
+        el.classList.add('dragging'); el.style.zIndex = ++topMiscZ; el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY; moved = Math.hypot(dx, dy);
+        const sr = stage.getBoundingClientRect();
+        el.style.left = (Math.max(0, Math.min(sr.width - el.offsetWidth, origLeft + dx)) / sr.width * 100).toFixed(2) + '%';
+        el.style.top = (Math.max(0, Math.min(sr.height - el.offsetHeight, origTop + dy)) / sr.height * 100).toFixed(2) + '%';
+      });
+      const finish = () => { if (!dragging) return; dragging = false; el.classList.remove('dragging'); if (moved < 6) openCardImg(el); };
+      el.addEventListener('pointerup', finish); el.addEventListener('pointercancel', finish);
+      el.addEventListener('click', () => { if (window.innerWidth <= 960) openCardImg(el); });
+    });
+
+    // === 7. КАЛЬКУЛЯТОР ЦЕН (BYN) ===
+    document.querySelectorAll('.price-scope').forEach(scope => {
+      const items = scope.querySelectorAll('.price-item'), addons = scope.querySelectorAll('.addon-chip');
+      const totalEl = scope.querySelector('.order-sum'), btn = scope.querySelector('.order-btn');
+      function update() {
+        const active = scope.querySelector('.price-item.selected') || items[0];
+        let sum = Number(active?.dataset.price || 0);
+        const parts = [active?.dataset.name || 'Дизайн-макет'];
+        addons.forEach(a => { if (a.classList.contains('active')) { sum += Number(a.dataset.price || 0); parts.push(a.dataset.name); } });
+        if (totalEl) totalEl.innerHTML = `от ${sum} <span>BYN</span>`;
+        if (btn) btn.href = `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(`Здравствуйте! Интересует дизайн и подготовка к печати: ${parts.join(', ')} (ориентир от ${sum} BYN).`)}`;
+      }
+      items.forEach(it => it.addEventListener('click', () => { items.forEach(x => x.classList.remove('selected')); it.classList.add('selected'); update(); }));
+      addons.forEach(a => a.addEventListener('click', () => { a.classList.toggle('active'); update(); }));
+      update();
+    });
+
+    // === 8. КНОПКА ВАЙБКОДЕРА ===
+    (function initVibeBtn() {
+      const btn = document.getElementById('vibeBtn'), status = document.getElementById('vibeStatus');
+      const remarks = ['Совет кувшинок одобрил этот код', 'Ни одной упущенной правки, 100% дзена', 'Сделано с любовью, матча и кривыми Безье', 'Уровень вайбкодинга: Верховная Жаба 🐸'];
+      let clicks = 0;
+      btn.addEventListener('click', () => {
+        clicks++;
+        const r = btn.getBoundingClientRect();
+        spawnBurst(r.left + r.width / 2, r.top, ['🌿', '🐸', '✨', 'CMYK', '{ }', '300 DPI', '⚡'], 20);
+        frogDock.classList.add('hop');
+        setTimeout(() => frogDock.classList.remove('hop'), 360);
+        sayFrog('ВАЙБКОДЕРЫ СИЛА!! 🐸⚡');
+        status.textContent = `вайб +${clicks * 100}% • ${remarks[(clicks - 1) % remarks.length]}`;
+      });
+    })();
+
+    // === 9. ПОЯВЛЕНИЕ СЕКЦИЙ ===
+    const observer = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }); }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
