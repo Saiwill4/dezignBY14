@@ -3,284 +3,381 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ква-бюро 2026 — Портфолио графического дизайнера</title>
+  <title>ХОЛОДИЛЬНИК №04 — Портфолио графического дизайнера</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@300;400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f1f5ea;
-      --bg-rain: #dce8e4;
-      --card: #fcfdf8;
-      --soft: #e4edd9;
-      --ink: #1e2e24;
-      --muted: #586e5e;
-      --leaf: #599867;
-      --leaf-dark: #3b7449;
-      --coral: #e76f51;
-      --butter: #f6d365;
-      --blush: #f497b6;
-      --line: rgba(30, 46, 36, 0.16);
-      --shadow: 0 14px 32px rgba(30, 46, 36, 0.1);
+      --bg: #05070a;
+      --metal: #0c1117;
+      --metal-2: #121a23;
+      --frost: #c6f3ff;
+      --ice: #67d4f6;
+      --blood: #dc2626;
+      --blood-dim: rgba(220, 38, 38, 0.38);
+      --text: #e2edf3;
+      --muted: #6f8494;
+      --line: rgba(165, 224, 245, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: "Nunito", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
+      font-family: "Manrope", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0d161f 0%, #05070a 60%, #020305 100%);
+      color: var(--text);
+      line-height: 1.6;
       overflow-x: hidden;
-      transition: background-color 0.6s ease;
     }
-    body.rain-mode { background: var(--bg-rain); }
+
+    /* Эффект старой камеры / VHS сканлайны + виньетка */
+    .crt-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 44;
+      background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 3px),
+        radial-gradient(circle at 50% 50%, transparent 56%, rgba(0,0,0,0.72) 100%);
+      opacity: 0.55;
+    }
+
+    /* Режим «03:00 — без света» (фонарик) */
+    .dark-beam {
+      position: fixed; inset: 0; pointer-events: none; z-index: 43; opacity: 0;
+      transition: opacity 0.45s ease;
+      background: radial-gradient(circle 225px at var(--mx, 50%) var(--my, 50%),
+        rgba(198, 243, 255, 0.05) 0%, rgba(2, 4, 7, 0.65) 58%, rgba(1, 2, 4, 0.97) 100%);
+    }
+    body.night-mode .dark-beam { opacity: 1; }
+
+    /* Холст: морозный пар, глаза в темноте и глитч-частицы */
+    #horrorCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    body.night-mode #horrorCanvas { z-index: 45; }
+
+    /* Записки по двойному клику */
+    .note-layer { position: fixed; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; }
+    .eerie-note {
+      position: absolute; transform: translate(-50%, -50%) rotate(var(--r)) scale(1.25);
+      background: #ece6cf; color: #161412; border: 1px solid #9e967c;
+      padding: 8px 13px; max-width: 190px; font-family: "JetBrains Mono", monospace;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.75); opacity: 0;
+      animation: noteStick 0.2s ease-out forwards, noteFade 1.4s ease 8s forwards;
+    }
+    .eerie-note::before {
+      content: ""; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 12px; border-radius: 50%; background: var(--blood);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.7);
+    }
+    @keyframes noteStick { to { opacity: 0.94; transform: translate(-50%, -50%) rotate(var(--r)) scale(1); } }
+    @keyframes noteFade { to { opacity: 0; } }
 
     .mono { font-family: "JetBrains Mono", monospace; }
+    .page-layer { position: relative; z-index: 2; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 26px; }
 
-    /* Холст для мушек-правок, языка лягушки, дождя и салюта */
-    #pondCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 55; }
-
-    .page-layer { position: relative; z-index: 2; padding-bottom: 84px; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
-
-    /* === ВЕРХНЯЯ ПАНЕЛЬ === */
-    .nav-bar {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(252, 253, 248, 0.86); backdrop-filter: blur(10px);
-      border-bottom: 1.5px solid var(--line);
+    /* === ВЕРХНЕЕ ТАБЛО ХОЛОДИЛЬНИКА === */
+    .fridge-bar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(6, 9, 13, 0.88); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
     }
-    .nav-inner {
-      max-width: 1140px; margin: 0 auto; padding: 0 24px; height: 60px;
+    .fridge-bar-inner {
+      max-width: 1160px; margin: 0 auto; padding: 0 26px; height: 58px;
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
-    .brand {
-      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
-      color: var(--ink); font-weight: 900; font-size: 16px; letter-spacing: -0.01em;
+    .brand-id {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--frost);
+      font-family: "Oswald", sans-serif; font-size: 16px; letter-spacing: 0.14em; text-transform: uppercase;
     }
-    .brand-leaf {
-      background: var(--leaf); color: #fff; padding: 3px 9px; border-radius: 999px;
-      font-family: "JetBrains Mono", monospace; font-size: 11px;
+    .rec-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--blood);
+      box-shadow: 0 0 10px var(--blood); animation: blinkRec 1.4s infinite;
     }
-    .nav-links { display: flex; gap: 18px; }
-    .nav-links a { text-decoration: none; color: var(--muted); font-weight: 700; font-size: 14px; transition: color 0.2s; }
-    .nav-links a:hover { color: var(--leaf-dark); }
+    @keyframes blinkRec { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.2; } }
 
-    .nav-actions { display: flex; align-items: center; gap: 8px; }
-    .pill-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
-      border-radius: 999px; border: 1.5px solid var(--ink); background: var(--card);
-      color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
-      cursor: pointer; transition: 0.2s; text-decoration: none;
+    .bar-nav { display: flex; gap: 16px; }
+    .bar-nav a {
+      text-decoration: none; color: var(--muted); font-family: "JetBrains Mono", monospace;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s;
     }
-    .pill-btn:hover { background: var(--butter); transform: translateY(-1px); }
-    .pill-btn.active { background: var(--leaf-dark); color: #fff; border-color: var(--leaf-dark); }
+    .bar-nav a:hover { color: var(--frost); }
 
-    /* === ГЛАВНЫЙ ЭКРАН === */
-    .hero { padding: 42px 0 34px; }
-    .hero-pond {
-      position: relative; background: var(--card); border: 2px solid var(--ink);
-      border-radius: 30px; padding: 44px 44px 38px; box-shadow: 0 18px 42px rgba(30,46,36,0.09);
+    .bar-controls { display: flex; align-items: center; gap: 10px; }
+    .temp-led {
+      padding: 4px 10px; border-radius: 4px; background: #0a0506;
+      border: 1px solid rgba(220, 38, 38, 0.45); color: #ff4d4d;
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700;
+      text-shadow: 0 0 10px rgba(255, 50, 50, 0.7); min-width: 68px; text-align: center;
+    }
+    .night-btn {
+      padding: 5px 11px; border-radius: 4px; border: 1px solid var(--line);
+      background: var(--metal); color: var(--frost); font-family: "JetBrains Mono", monospace;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; cursor: pointer; transition: 0.2s;
+    }
+    .night-btn:hover, .night-btn.active { border-color: var(--blood); color: #fff; background: rgba(220,38,38,0.2); box-shadow: 0 0 14px var(--blood-dim); }
+
+    /* Подсказка внизу слева */
+    .whisper-hint {
+      position: fixed; left: 20px; bottom: 16px; z-index: 48;
+      background: none; border: none; font-family: "JetBrains Mono", monospace;
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(111, 132, 148, 0.72); cursor: pointer; transition: color 0.2s;
+    }
+    .whisper-hint:hover { color: var(--frost); }
+
+    /* === ГЛАВНЫЙ ЭКРАН: ИНТЕРАКТИВНЫЙ ХОЛОДИЛЬНИК === */
+    .hero { padding: 48px 0 42px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 44px; align-items: center; }
+
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 10px; margin-bottom: 14px;
+      font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--ice);
+    }
+    h1 {
+      font-family: "Oswald", sans-serif; font-size: clamp(44px, 7.2vw, 84px);
+      font-weight: 700; line-height: 0.94; letter-spacing: 0.02em; text-transform: uppercase;
+      margin-bottom: 18px; color: var(--frost);
+      text-shadow: 0 0 32px rgba(103, 212, 246, 0.16);
+    }
+    h1 span { color: var(--blood); text-shadow: 0 0 22px var(--blood-dim); }
+    .hero-lead { font-size: 15px; color: var(--muted); max-width: 500px; margin-bottom: 26px; font-weight: 300; }
+    .hero-lead b { color: var(--text); font-weight: 600; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px;
+      border: 1px solid var(--ice); background: rgba(103, 212, 246, 0.1); color: var(--frost);
+      text-decoration: none; font-family: "JetBrains Mono", monospace; font-size: 11px;
+      font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer; transition: 0.22s;
+    }
+    .btn:hover { background: var(--ice); color: #05070a; box-shadow: 0 0 26px rgba(103, 212, 246, 0.45); transform: translateY(-2px); }
+    .btn-blood { border-color: var(--blood); background: rgba(220, 38, 38, 0.14); color: #fecaca; }
+    .btn-blood:hover { background: var(--blood); color: #fff; box-shadow: 0 0 26px var(--blood-dim); }
+
+    /* 3D-ХОЛОДИЛЬНИК */
+    .fridge-rig {
+      position: relative; width: 100%; max-width: 390px; height: 490px; margin: 0 auto;
+      perspective: 1400px;
+    }
+    /* Корпус внутри холодильника */
+    .fridge-body {
+      position: relative; width: 100%; height: 100%; border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 14%, rgba(198, 243, 255, 0.32) 0%, rgba(18, 36, 48, 0.85) 48%, #04070b 100%);
+      border: 3px solid #22303c;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9), inset 0 0 40px rgba(0, 0, 0, 0.85);
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
       overflow: hidden;
     }
-    /* Декоративные листья кувшинок в углах шапки */
-    .hero-pond::before {
-      content: ""; position: absolute; right: -60px; top: -60px; width: 230px; height: 230px;
-      border-radius: 50%; background: radial-gradient(circle, rgba(89, 152, 103, 0.16) 0%, transparent 70%);
+    .fridge-rig.open .fridge-body {
+      box-shadow: 0 0 75px rgba(130, 225, 255, 0.25), 0 30px 70px rgba(0,0,0,0.9), inset 0 0 32px rgba(198,243,255,0.22);
+    }
+    /* Мигающая лампа под потолком холодильника */
+    .fridge-bulb {
+      width: 110px; height: 14px; margin: 0 auto; border-radius: 0 0 12px 12px;
+      background: #e0fbff; box-shadow: 0 8px 36px 12px rgba(198, 243, 255, 0.55);
+      animation: bulbFlicker 5.2s infinite;
+    }
+    @keyframes bulbFlicker {
+      0%, 62%, 66%, 71%, 100% { opacity: 1; }
+      64% { opacity: 0.2; }
+      68% { opacity: 0.45; }
+      69% { opacity: 0.1; }
+    }
+
+    /* Полки и глаза сущности внутри */
+    .inside-shelves {
+      position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly;
+      margin: 14px 0;
+    }
+    .glass-shelf {
+      position: relative; height: 78px; border-bottom: 3px solid rgba(198, 243, 255, 0.35);
+      background: linear-gradient(180deg, transparent 50%, rgba(198, 243, 255, 0.06) 100%);
+      display: flex; align-items: flex-end; justify-content: space-between; padding: 0 12px 6px;
+    }
+    .jar {
+      width: 34px; height: 46px; border-radius: 6px 6px 3px 3px;
+      border: 1px solid rgba(198, 243, 255, 0.3); background: rgba(10, 20, 28, 0.65);
+      position: relative;
+    }
+    .jar::before { content: ""; position: absolute; top: -6px; left: 5px; right: 5px; height: 5px; background: #2d3e4d; border-radius: 2px; }
+    .jar.red { background: rgba(153, 27, 27, 0.48); border-color: rgba(248, 113, 113, 0.4); }
+
+    /* Сущность, прячущаяся в темноте на средней полке */
+    .lurker {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
       pointer-events: none;
     }
-    .hero-top-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      margin-bottom: 22px;
+    .lurker-eyes { display: flex; gap: 22px; margin-bottom: 8px; }
+    .lurker-eye {
+      width: 14px; height: 7px; border-radius: 50%; background: #e0fbff;
+      box-shadow: 0 0 16px #fff, 0 0 28px var(--ice);
+      animation: lurkerBlink 4.6s infinite;
     }
-    .hero-tag {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
-      background: var(--soft); border: 1.5px solid var(--leaf); color: var(--leaf-dark);
+    .fridge-rig.glitch .lurker-eye { background: #ff2e2e; box-shadow: 0 0 20px #ff2e2e; }
+    @keyframes lurkerBlink { 0%, 92%, 96%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.08); } }
+
+    .fridge-log {
+      font-family: "JetBrains Mono", monospace; font-size: 11px; text-align: center;
+      color: var(--frost); background: rgba(4, 7, 11, 0.8); border: 1px solid rgba(198, 243, 255, 0.22);
+      padding: 9px 12px; border-radius: 6px; line-height: 1.45;
+    }
+
+    /* Тяжёлая металлическая дверца холодильника (открывается в 3D) */
+    .fridge-door {
+      position: absolute; inset: 0; border-radius: 18px; cursor: pointer;
+      transform-origin: left center; transform: rotateY(0deg);
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s ease;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(198, 243, 255, 0.08), transparent 50%),
+        linear-gradient(150deg, #1b242d 0%, #10161d 52%, #0a0e13 100%);
+      border: 2px solid #2b3a48;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.65), 16px 24px 50px rgba(0, 0, 0, 0.85);
+      padding: 26px 24px; display: flex; flex-direction: column; justify-content: space-between;
+      backface-visibility: hidden; z-index: 5;
+    }
+    .fridge-rig.open .fridge-door { transform: rotateY(-106deg); box-shadow: -12px 24px 40px rgba(0,0,0,0.7); }
+
+    .door-top { display: flex; justify-content: space-between; align-items: center; }
+    .door-badge {
+      font-family: "Oswald", sans-serif; font-size: 14px; letter-spacing: 0.24em;
+      color: #88a0b2; border: 1px solid rgba(136,160,178,0.35); padding: 3px 10px;
+    }
+    .door-handle {
+      position: absolute; right: 16px; top: 36%; width: 12px; height: 118px; border-radius: 6px;
+      background: linear-gradient(90deg, #435565, #9eb5c7, #32414f);
+      box-shadow: -3px 6px 14px rgba(0,0,0,0.8);
+    }
+    .door-notes { display: flex; flex-direction: column; gap: 14px; margin: 26px 18px 18px 0; }
+    .magnet-note {
+      background: #e5dfc7; color: #191714; padding: 10px 12px; border-radius: 2px;
       font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.55); transform: rotate(-2.5deg); position: relative;
+      max-width: 225px;
     }
-    .bug-counter {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
-      background: var(--butter); border: 1.5px solid var(--ink);
-      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+    .magnet-note:nth-child(2) { transform: rotate(2deg); align-self: flex-end; background: #d6e4e8; }
+    .magnet-note::before {
+      content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+      width: 11px; height: 11px; border-radius: 50%; background: var(--blood);
     }
+    .door-cta {
+      font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--ice); text-align: center;
+      border-top: 1px solid rgba(198,243,255,0.14); padding-top: 14px;
+    }
+    .door-toggle-row { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
 
-    .hero-grid { display: grid; grid-template-columns: 1.25fr 0.8fr; gap: 32px; align-items: center; }
-    h1 {
-      font-size: clamp(32px, 5.2vw, 56px); font-weight: 900; line-height: 1.08;
-      letter-spacing: -0.025em; margin-bottom: 16px;
-    }
-    h1 span {
-      display: inline-block; background: var(--soft); color: var(--leaf-dark);
-      padding: 0 12px; border-radius: 16px; border: 2px solid var(--leaf);
-    }
-    .hero-lead { font-size: 16px; color: var(--muted); max-width: 540px; margin-bottom: 26px; }
-    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
-
-    .hero-notes { display: flex; flex-direction: column; gap: 12px; }
-    .pond-note {
-      background: var(--bg); border: 1.5px solid var(--line); border-radius: 18px;
-      padding: 14px 18px; display: flex; align-items: center; gap: 14px;
-    }
-    .pond-ico {
-      width: 42px; height: 42px; border-radius: 14px; background: var(--card);
-      border: 1.5px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
-    }
-    .pond-note b { display: block; font-size: 14px; }
-    .pond-note small { font-size: 12px; color: var(--muted); }
-
-    /* === ЛЯГУШКА-МАСКОТ В ПРАВОМ НИЖНЕМ УГЛУ === */
-    .frog-dock {
-      position: fixed; right: 20px; bottom: 14px; z-index: 60; width: 132px;
-      cursor: pointer; user-select: none; transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
-    }
-    .frog-dock:hover { transform: translateY(-4px) scale(1.03); }
-    .frog-dock.gulp { transform: scale(1.12, 0.9) translateY(3px); }
-    .frog-dock.hop { transform: translateY(-22px) rotate(-4deg); }
-    .frog-dock svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 8px 16px rgba(30,46,36,0.18)); }
-
-    .frog-umbrella {
-      transform-origin: 108px 82px;
-      transform: scale(0) rotate(24deg); opacity: 0;
-      transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.3s ease;
-    }
-    body.rain-mode .frog-umbrella { transform: scale(1) rotate(0deg); opacity: 1; }
-
-    .frog-speech {
-      position: absolute; right: 12px; bottom: 118px; width: 220px;
-      background: var(--card); border: 2px solid var(--ink); border-radius: 18px;
-      padding: 9px 13px; font-size: 12px; font-weight: 700; line-height: 1.35;
-      box-shadow: 0 10px 24px rgba(30,46,36,0.14); pointer-events: none;
-      opacity: 0; transform: translateY(8px) scale(0.92); transition: 0.25s ease;
-    }
-    .frog-speech.show { opacity: 1; transform: translateY(0) scale(1); }
-    .frog-speech::after {
-      content: ""; position: absolute; right: 28px; bottom: -7px; width: 12px; height: 12px;
-      background: var(--card); border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg);
-    }
-
-    /* === ОБЩИЕ ЭЛЕМЕНТЫ СЕКЦИЙ === */
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px;
-      border-radius: 14px; border: 2px solid var(--ink); background: var(--leaf); color: #fff;
-      text-decoration: none; font-weight: 800; font-size: 14px; cursor: pointer;
-      box-shadow: 0 4px 0 var(--ink); transition: 0.16s;
-    }
-    .btn:hover { background: var(--coral); transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
-    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-    .btn-light { background: var(--card); color: var(--ink); }
-    .btn-light:hover { background: var(--butter); color: var(--ink); }
-
-    .mini-btn {
-      padding: 7px 14px; border-radius: 10px; border: 1.5px solid var(--ink); background: var(--card);
-      color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
-      cursor: pointer; transition: 0.15s;
-    }
-    .mini-btn:hover { background: var(--soft); }
-    .mini-btn.active { background: var(--ink); color: #fff; }
-
-    section { padding: 34px 0; }
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    /* === СЕКЦИИ-ПОЛКИ === */
+    section { padding: 80px 0; position: relative; border-top: 1px solid var(--line); }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.75s ease, transform 0.75s ease; }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    .leaf-card {
-      background: var(--card); border: 2px solid var(--ink); border-radius: 28px;
-      padding: 36px; box-shadow: var(--shadow); position: relative;
+    .shelf-tag {
+      display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px;
+      font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--ice);
     }
-    .sec-kicker {
-      display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px;
-      background: var(--soft); color: var(--leaf-dark); font-family: "JetBrains Mono", monospace;
-      font-size: 11px; font-weight: 700; margin-bottom: 10px;
+    .shelf-tag b { color: var(--blood); font-weight: 700; }
+    h2 {
+      font-family: "Oswald", sans-serif; font-size: clamp(30px, 4.2vw, 46px);
+      font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      margin-bottom: 14px; color: var(--frost);
     }
-    h2 { font-size: clamp(24px, 3.4vw, 34px); font-weight: 900; line-height: 1.15; margin-bottom: 10px; }
-    .sec-desc { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .sec-desc { font-size: 14px; color: var(--muted); margin-bottom: 16px; font-weight: 300; }
     .prepress-note {
-      display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700;
-      color: var(--leaf-dark); background: var(--bg); border: 1px dashed var(--leaf);
-      padding: 4px 10px; border-radius: 8px; margin-bottom: 16px;
+      display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--ice);
+      border: 1px solid rgba(103, 212, 246, 0.28); padding: 4px 10px; margin-bottom: 16px;
+      background: rgba(12, 17, 23, 0.8);
     }
 
-    .split { display: grid; grid-template-columns: 1.12fr 0.96fr; gap: 36px; align-items: center; }
-    .split.rev { grid-template-columns: 0.96fr 1.12fr; }
+    .split { display: grid; grid-template-columns: 1.16fr 0.96fr; gap: 46px; align-items: center; }
+    .split.rev { grid-template-columns: 0.96fr 1.16fr; }
 
-    /* Прайс-лист */
-    .price-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    /* Прайс-блок */
+    .price-list { border-top: 1px solid var(--line); margin-bottom: 16px; }
     .price-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 14px;
-      padding: 13px 15px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--bg);
-      cursor: pointer; transition: 0.18s;
+      display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+      padding: 14px; border-bottom: 1px solid var(--line); border-left: 2px solid transparent;
+      cursor: pointer; transition: 0.2s;
     }
-    .price-item:hover { border-color: var(--leaf); }
-    .price-item.selected { background: var(--soft); border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
-    .price-name { font-size: 14px; font-weight: 800; }
-    .price-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .price-val {
-      font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700;
-      background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px;
-      padding: 4px 9px; white-space: nowrap;
-    }
+    .price-item:hover { background: rgba(198, 243, 255, 0.04); }
+    .price-item.selected { background: rgba(103, 212, 246, 0.08); border-left-color: var(--blood); }
+    .price-name { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--frost); }
+    .price-note { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 300; }
+    .price-val { font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .price-val span { color: var(--ice); font-size: 11px; }
 
-    .addons-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .addons-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .addon-chip {
-      padding: 6px 12px; border-radius: 999px; border: 1.5px dashed var(--muted); background: var(--card);
-      color: var(--ink); font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700;
-      cursor: pointer; transition: 0.15s;
+      padding: 7px 12px; border: 1px solid var(--line); background: rgba(12,17,23,0.7);
+      color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; transition: 0.2s;
     }
-    .addon-chip.active { border-style: solid; border-color: var(--ink); background: var(--butter); }
+    .addon-chip:hover { border-color: var(--ice); color: var(--frost); }
+    .addon-chip.active { border-color: var(--blood); background: rgba(220, 38, 38, 0.2); color: #fff; box-shadow: 0 0 14px var(--blood-dim); }
 
-    .order-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 4px; }
-    .order-lbl { font-family: "JetBrains Mono", monospace; font-size: 10px; text-transform: uppercase; color: var(--muted); }
-    .order-sum { font-size: 23px; font-weight: 900; }
-    .order-sum span { font-size: 14px; color: var(--leaf-dark); }
+    .order-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .order-lbl { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .order-sum { font-family: "Oswald", sans-serif; font-size: 26px; font-weight: 700; color: var(--frost); }
+    .order-sum span { font-size: 15px; color: var(--blood); }
 
+    .mini-btn {
+      padding: 7px 14px; border: 1px solid var(--line); background: rgba(12,17,23,0.85);
+      color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 10px;
+      letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: 0.2s;
+    }
+    .mini-btn:hover, .mini-btn.active { border-color: var(--ice); color: var(--frost); background: rgba(103,212,246,0.14); }
     .stage-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
     .circle-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--ink);
-      background: var(--card); color: var(--ink); font-weight: 800; cursor: pointer; transition: 0.15s;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+      background: var(--metal); color: var(--frost); font-size: 14px; cursor: pointer; transition: 0.2s;
     }
-    .circle-btn:hover { background: var(--butter); }
-    .stage-hint { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); }
+    .circle-btn:hover { border-color: var(--blood); color: #fff; box-shadow: 0 0 14px var(--blood-dim); }
+    .stage-hint { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
-    /* === 1. ВИЗИТКИ (3D КАРУСЕЛЬ) === */
+    /* === 1. ВИЗИТКИ (3D-КАРУСЕЛЬ) === */
     .bc-stage {
-      position: relative; width: 100%; height: 315px; perspective: 1050px;
+      position: relative; width: 100%; height: 350px; perspective: 1100px;
       display: flex; align-items: center; justify-content: center;
       cursor: grab; user-select: none; touch-action: pan-y; overflow: hidden;
     }
     .bc-stage.dragging { cursor: grabbing; }
     .bc-card {
-      position: absolute; width: 266px; height: 152px; border-radius: 16px; overflow: hidden;
-      background: var(--card); border: 2px solid var(--ink); box-shadow: 0 14px 28px rgba(30,46,36,0.14);
-      padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
-      will-change: transform, opacity;
+      position: absolute; width: 274px; height: 156px; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(145deg, #15202b, #090d12); border: 1px solid rgba(165, 224, 245, 0.24);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.85); padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; will-change: transform, opacity;
     }
+    .bc-card:hover { border-color: var(--blood); }
     .bc-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .ph-top { display: flex; justify-content: space-between; align-items: center; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: var(--muted); }
-    .ph-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--leaf); border: 1.5px solid var(--ink); }
-    .ph-title { font-weight: 900; font-size: 15px; border-top: 1.5px dashed var(--line); padding-top: 8px; }
+    .ph-top { display: flex; justify-content: space-between; align-items: center; font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); }
+    .ph-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blood); box-shadow: 0 0 8px var(--blood); }
+    .ph-title { font-family: "Oswald", sans-serif; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; border-top: 1px solid var(--line); padding-top: 8px; color: var(--frost); }
 
     /* === 2. ЕВРОФЛАЕРЫ И ДОРХЕНГЕРЫ === */
-    .stacks-scene { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: center; padding: 10px 6px; }
-    .stack-col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-    .stack-label { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: var(--muted); }
-    .card-stack { position: relative; width: 184px; height: 332px; cursor: pointer; user-select: none; }
+    .stacks-scene { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; padding: 14px 6px; }
+    .stack-col { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .stack-label { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ice); }
+    .card-stack { position: relative; width: 192px; height: 348px; cursor: pointer; user-select: none; }
     .stack-item {
-      position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
-      background: var(--card); border: 2px solid var(--ink); box-shadow: 0 12px 24px rgba(30,46,36,0.12);
-      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
-      transform-origin: center 80%;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      position: absolute; inset: 0; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(155deg, #141f29, #080c10); border: 1px solid rgba(165,224,245,0.25);
+      box-shadow: 0 22px 44px rgba(0,0,0,0.85); padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; transform-origin: center 80%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.25s;
     }
     .stack-item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .stack-item[data-pos="0"] { z-index: 4; transform: translate(0, 0) rotate(0deg) scale(1); }
-    .stack-item[data-pos="1"] { z-index: 3; transform: translate(15px, 8px) rotate(6deg) scale(0.95); opacity: 0.92; background: var(--bg); }
-    .stack-item[data-pos="2"] { z-index: 2; transform: translate(-14px, 14px) rotate(-6deg) scale(0.9); opacity: 0.8; background: var(--soft); }
-    .card-stack:hover .stack-item[data-pos="0"] { transform: translateY(-6px) scale(1.02); }
-    .card-stack:hover .stack-item[data-pos="1"] { transform: translate(32px, 10px) rotate(11deg) scale(0.96); }
-    .card-stack:hover .stack-item[data-pos="2"] { transform: translate(-32px, 12px) rotate(-11deg) scale(0.92); }
+    .stack-item[data-pos="0"] { z-index: 4; transform: translate(0, 0) rotate(0deg) scale(1); border-color: rgba(165,224,245,0.5); }
+    .stack-item[data-pos="1"] { z-index: 3; transform: translate(16px, 8px) rotate(6deg) scale(0.95); opacity: 0.85; }
+    .stack-item[data-pos="2"] { z-index: 2; transform: translate(-15px, 14px) rotate(-6deg) scale(0.9); opacity: 0.65; }
+    .card-stack:hover .stack-item[data-pos="0"] { transform: translateY(-6px) scale(1.02); border-color: var(--blood); }
+    .card-stack:hover .stack-item[data-pos="1"] { transform: translate(34px, 10px) rotate(11deg) scale(0.96); }
+    .card-stack:hover .stack-item[data-pos="2"] { transform: translate(-34px, 12px) rotate(-11deg) scale(0.92); }
 
     .doorhanger-item {
-      border: none; padding-top: 112px;
+      border: none; padding-top: 120px;
       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 220' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M14 0 H86 Q100 0 100 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L100 46 V206 Q100 220 86 220 H14 Q0 220 0 206 V14 Q0 0 14 0 Z'/%3E%3C/svg%3E");
       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 220' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M14 0 H86 Q100 0 100 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L100 46 V206 Q100 220 86 220 H14 Q0 220 0 206 V14 Q0 0 14 0 Z'/%3E%3C/svg%3E");
       -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
@@ -288,312 +385,285 @@
     .dh-outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
     .zoom-badge {
       position: absolute; bottom: 12px; right: 12px; z-index: 6; width: 30px; height: 30px; border-radius: 50%;
-      border: 1.5px solid var(--ink); background: var(--butter); color: var(--ink);
+      border: 1px solid var(--ice); background: rgba(5,7,10,0.82); color: var(--frost);
       display: none; align-items: center; justify-content: center; font-size: 13px; cursor: pointer;
     }
     .has-img .zoom-badge { display: flex; }
 
     /* === 3. 3D-БУКЛЕТ И ЛИСТОВКИ === */
-    .booklet-stage { min-height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
-    .trifold-scene { width: 100%; max-width: 500px; height: 274px; perspective: 1350px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .trifold-wrap { display: flex; width: 100%; height: 254px; transform-style: preserve-3d; }
+    .booklet-stage { min-height: 345px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+    .trifold-scene { width: 100%; max-width: 520px; height: 286px; perspective: 1400px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .trifold-wrap { display: flex; width: 100%; height: 264px; transform-style: preserve-3d; }
     .tri-panel {
-      position: relative; flex: 1; height: 100%; background: var(--bg);
-      border: 2px solid var(--ink); padding: 16px 12px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; flex: 1; height: 100%;
+      background: linear-gradient(155deg, #131e28, #080c11); border: 1px solid rgba(165,224,245,0.24);
+      padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between;
       transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
       background-size: 300% 100%; background-repeat: no-repeat; overflow: hidden;
     }
-    .tri-panel.p-left { transform-origin: right center; border-radius: 14px 0 0 14px; background-position: 0% 50%; }
-    .tri-panel.p-mid { z-index: 2; border-left: none; border-right: none; background-position: 50% 50%; background-color: var(--card); }
-    .tri-panel.p-right { transform-origin: left center; border-radius: 0 14px 14px 0; background-position: 100% 50%; }
-    .trifold-scene.folded .tri-panel.p-left { transform: rotateY(50deg); filter: brightness(0.95); }
-    .trifold-scene.folded .tri-panel.p-right { transform: rotateY(-54deg); filter: brightness(0.92); }
-    .trifold-scene.folded:hover .tri-panel.p-left { transform: rotateY(20deg); filter: brightness(1); }
-    .trifold-scene.folded:hover .tri-panel.p-right { transform: rotateY(-22deg); filter: brightness(1); }
+    .tri-panel.p-left { transform-origin: right center; border-radius: 6px 0 0 6px; background-position: 0% 50%; }
+    .tri-panel.p-mid { z-index: 2; background-position: 50% 50%; }
+    .tri-panel.p-right { transform-origin: left center; border-radius: 0 6px 6px 0; background-position: 100% 50%; }
+    .trifold-scene.folded .tri-panel.p-left { transform: rotateY(52deg); filter: brightness(0.8); }
+    .trifold-scene.folded .tri-panel.p-right { transform: rotateY(-56deg); filter: brightness(0.72); }
+    .trifold-scene.folded:hover .tri-panel.p-left { transform: rotateY(22deg); filter: brightness(0.95); }
+    .trifold-scene.folded:hover .tri-panel.p-right { transform: rotateY(-24deg); filter: brightness(0.92); }
     .trifold-scene:not(.folded) .tri-panel { transform: rotateY(0deg); filter: brightness(1); }
     .trifold-wrap.img-loaded .tri-ph { opacity: 0; }
-    .tri-num { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: var(--leaf-dark); }
-    .tri-heading { font-weight: 900; font-size: 13px; margin-top: 6px; }
+    .tri-num { font-family: "JetBrains Mono", monospace; font-size: 9px; color: var(--ice); text-transform: uppercase; }
+    .tri-heading { font-family: "Oswald", sans-serif; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 6px; color: var(--frost); }
     .tri-lines { display: flex; flex-direction: column; gap: 6px; }
-    .tri-lines span { height: 4px; background: var(--soft); border-radius: 4px; }
+    .tri-lines span { height: 2px; background: rgba(165,224,245,0.18); }
 
-    .leaflets-deck { display: none; position: relative; width: 100%; max-width: 470px; height: 274px; align-items: center; justify-content: center; }
+    .leaflets-deck { display: none; position: relative; width: 100%; max-width: 490px; height: 286px; align-items: center; justify-content: center; }
     .leaflets-deck.active { display: flex; }
     .trifold-scene.hidden { display: none; }
     .leaflet-card {
-      position: absolute; width: 184px; height: 250px; border-radius: 16px; overflow: hidden;
-      background: var(--card); border: 2px solid var(--ink); box-shadow: 0 12px 26px rgba(30,46,36,0.12);
-      padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+      position: absolute; width: 190px; height: 262px; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(155deg, #14202b, #080c11); border: 1px solid rgba(165,224,245,0.28);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.85); padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
       cursor: pointer; user-select: none;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.25s;
     }
     .leaflet-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .leaflet-card[data-pos="0"] { transform: translate3d(-118px, 12px, 0) rotate(-7deg) scale(0.88); z-index: 2; opacity: 0.85; }
-    .leaflet-card[data-pos="1"] { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); z-index: 6; opacity: 1; }
-    .leaflet-card[data-pos="2"] { transform: translate3d(118px, 12px, 0) rotate(7deg) scale(0.88); z-index: 2; opacity: 0.85; }
-    .leaflet-card[data-pos="0"]:hover { transform: translate3d(-124px, 0, 0) rotate(-5deg) scale(0.92); opacity: 1; }
-    .leaflet-card[data-pos="1"]:hover { transform: translate3d(0, -10px, 0) rotate(0deg) scale(1.03); }
-    .leaflet-card[data-pos="2"]:hover { transform: translate3d(124px, 0, 0) rotate(5deg) scale(0.92); opacity: 1; }
+    .leaflet-card[data-pos="0"] { transform: translate3d(-124px, 12px, 0) rotate(-7deg) scale(0.88); z-index: 2; opacity: 0.7; }
+    .leaflet-card[data-pos="1"] { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); z-index: 6; opacity: 1; border-color: rgba(165,224,245,0.65); }
+    .leaflet-card[data-pos="2"] { transform: translate3d(124px, 12px, 0) rotate(7deg) scale(0.88); z-index: 2; opacity: 0.7; }
+    .leaflet-card[data-pos="0"]:hover { transform: translate3d(-130px, 0, 0) rotate(-5deg) scale(0.92); opacity: 0.96; }
+    .leaflet-card[data-pos="1"]:hover { transform: translate3d(0, -10px, 0) rotate(0deg) scale(1.03); border-color: var(--blood); }
+    .leaflet-card[data-pos="2"]:hover { transform: translate3d(130px, 0, 0) rotate(5deg) scale(0.92); opacity: 0.96; }
 
-    /* === 4. ОТРИСОВКА В ВЕКТОР === */
+    /* === 4. МОРОЗИЛКА: ОТРИСОВКА В ВЕКТОР === */
     .compare-box {
-      position: relative; width: 100%; height: 340px; border-radius: 20px; overflow: hidden;
-      border: 2px solid var(--ink); background: var(--card);
-      cursor: ew-resize; user-select: none; touch-action: pan-y; --pos: 52%;
+      position: relative; width: 100%; height: 360px; border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(165, 224, 245, 0.3); background: #070b10;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85); cursor: ew-resize; user-select: none; touch-action: pan-y; --pos: 52%;
     }
     .compare-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .compare-after {
       background:
-        linear-gradient(rgba(89, 152, 103, 0.09) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(89, 152, 103, 0.09) 1px, transparent 1px),
-        var(--card);
-      background-size: 20px 20px;
+        linear-gradient(rgba(103, 212, 246, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(103, 212, 246, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, #101b26 0%, #06090d 100%);
+      background-size: 24px 24px, 24px 24px, 100% 100%;
     }
-    .compare-before { background: #e8ece1; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
-    .compare-svg { width: 68%; max-width: 280px; height: auto; pointer-events: none; }
-    .compare-before .compare-svg { filter: blur(3.6px) saturate(0.45) contrast(0.85); opacity: 0.8; transform: scale(1.02); }
+    .compare-before { background: #0d1014; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+    .compare-svg { width: 70%; max-width: 300px; height: auto; pointer-events: none; }
+    .compare-before .compare-svg { filter: blur(3.8px) contrast(0.8) saturate(0.35); opacity: 0.72; transform: scale(1.02); }
     .compare-box.hide-nodes .vec-nodes { opacity: 0; }
-    .compare-box.wireframe .compare-after .vec-shape { fill: none !important; stroke: var(--leaf-dark) !important; stroke-width: 1.8 !important; }
-    .vec-nodes { transition: opacity 0.2s; }
+    .compare-box.wireframe .compare-after .vec-shape { fill: none !important; stroke: #ff4d4d !important; stroke-width: 1.5 !important; }
+    .vec-nodes { transition: opacity 0.25s; }
     .compare-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; pointer-events: none; }
     .compare-photo.loaded { display: block; }
     .compare-photo.loaded + .compare-svg { display: none; }
 
     .compare-badge {
-      position: absolute; top: 12px; z-index: 4; padding: 3px 10px; border-radius: 999px;
-      font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700;
-      border: 1.5px solid var(--ink); pointer-events: none;
+      position: absolute; top: 14px; z-index: 4; padding: 4px 10px;
+      font-family: "JetBrains Mono", monospace; font-size: 9px; font-weight: 700;
+      letter-spacing: 0.16em; text-transform: uppercase; background: rgba(5,7,10,0.84); pointer-events: none;
     }
-    .badge-before { left: 12px; background: var(--card); color: var(--muted); }
-    .badge-after { right: 12px; background: var(--soft); color: var(--leaf-dark); }
-
-    .compare-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2.5px; background: var(--ink); z-index: 6; pointer-events: none; transform: translateX(-50%); }
+    .badge-before { left: 14px; color: var(--muted); border: 1px solid var(--line); }
+    .badge-after { right: 14px; color: var(--frost); border: 1px solid var(--ice); }
+    .compare-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; background: var(--blood); box-shadow: 0 0 18px var(--blood); z-index: 6; pointer-events: none; transform: translateX(-50%); }
     .compare-knob {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 38px; height: 38px; border-radius: 50%; background: var(--butter); border: 2px solid var(--ink);
-      color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 900;
+      width: 38px; height: 38px; border-radius: 50%; background: #0a0506;
+      border: 2px solid var(--blood); color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; box-shadow: 0 0 22px var(--blood-dim);
     }
 
-    /* === 5. ПРОЧЕЕ РАЗНОЕ === */
-    .misc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    /* === 5. ДНО МОРОЗИЛКИ: ПРОЧЕЕ РАЗНОЕ === */
+    .misc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
     .misc-board {
-      position: relative; width: 100%; min-height: 440px; margin-bottom: 24px;
-      border-radius: 22px; border: 2px dashed rgba(30, 46, 36, 0.24); background: var(--bg); overflow: hidden;
+      position: relative; width: 100%; min-height: 460px; margin-bottom: 28px;
+      border: 1px solid var(--line); border-radius: 14px;
+      background: radial-gradient(circle at 50% 20%, rgba(103, 212, 246, 0.06), rgba(5, 7, 10, 0.85));
+      overflow: hidden;
     }
     .misc-item {
-      position: absolute; width: 184px; border-radius: 16px; background: var(--card);
-      border: 2px solid var(--ink); box-shadow: 0 10px 22px rgba(30,46,36,0.1);
-      cursor: grab; user-select: none; touch-action: none; z-index: 2;
-      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+      position: absolute; width: 188px; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(155deg, #141f2a, #090d12); border: 1px solid rgba(165, 224, 245, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85); cursor: grab; user-select: none; touch-action: none; z-index: 2;
+      transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1), top 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s ease, border-color 0.25s;
     }
-    .misc-item.dragging { cursor: grabbing; transition: none; z-index: 30 !important; box-shadow: 0 20px 36px rgba(30,46,36,0.22); }
-    .misc-item:hover { transform: rotate(0deg) scale(1.06) !important; z-index: 20; }
-    .misc-thumb {
-      position: relative; width: 100%; height: 120px; overflow: hidden; border-radius: 14px 14px 0 0;
-      border-bottom: 1.5px solid var(--line); background: var(--tint, var(--soft));
-      display: flex; align-items: center; justify-content: center;
-    }
+    .misc-item.dragging { cursor: grabbing; transition: none; z-index: 30 !important; border-color: var(--blood); box-shadow: 0 26px 56px var(--blood-dim); }
+    .misc-item:hover { transform: rotate(0deg) scale(1.06) !important; z-index: 20; border-color: var(--ice); }
+    .misc-thumb { position: relative; width: 100%; height: 128px; background: #0c131b; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .misc-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .misc-ph { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; color: var(--ink); }
-    .misc-body { padding: 10px 12px; }
-    .misc-cat { font-family: "JetBrains Mono", monospace; font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--leaf-dark); }
-    .misc-title { font-size: 13px; font-weight: 800; }
+    .misc-ph { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+    .misc-body { padding: 11px 13px; }
+    .misc-cat { font-family: "JetBrains Mono", monospace; font-size: 9px; text-transform: uppercase; color: var(--blood); letter-spacing: 0.14em; }
+    .misc-title { font-family: "Oswald", sans-serif; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--frost); }
 
-    .wide-price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-    .wide-price-grid .price-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .wide-price-box { background: rgba(11, 16, 22, 0.82); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+    .wide-price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; border-top: none; }
+    .wide-price-grid .price-item { flex-direction: column; gap: 8px; border: 1px solid var(--line); border-left-width: 2px; }
+    .wide-price-grid .price-item.selected { border-color: var(--blood); }
 
     /* === ФУТЕР И ВАЙБКОДЕР === */
-    .footer-card { text-align: center; }
-    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 22px 0 32px; }
-    .vibe-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 24px; }
+    footer { border-top: 1px solid var(--line); padding: 72px 0 92px; text-align: center; background: rgba(4, 6, 9, 0.9); }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin: 26px 0 46px; }
+    .vibe-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 28px; }
     .vibe-btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px;
-      border: 2px solid var(--ink); background: var(--butter); color: var(--ink);
-      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700;
-      box-shadow: 0 4px 0 var(--ink); cursor: pointer; transition: 0.16s;
+      display: inline-flex; align-items: center; gap: 10px; padding: 11px 22px;
+      border: 1px dashed var(--blood); background: rgba(220, 38, 38, 0.08); color: #fecaca;
+      font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: 0.22s;
     }
-    .vibe-btn:hover { background: var(--blush); transform: translateY(-2px) rotate(-1deg); box-shadow: 0 6px 0 var(--ink); }
-    .vibe-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .vibe-btn:hover { border-style: solid; background: var(--blood); color: #fff; box-shadow: 0 0 26px var(--blood-dim); }
     .vibe-status { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); min-height: 18px; }
 
-    .pond-tip {
-      position: fixed; left: 18px; bottom: 16px; z-index: 45;
-      background: rgba(252, 253, 248, 0.9); border: 1.5px solid var(--line); border-radius: 999px;
-      padding: 5px 12px; font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted);
-      backdrop-filter: blur(6px);
-    }
-
-    .lightbox { display: none; position: fixed; inset: 0; background: rgba(30, 46, 36, 0.88); backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 24px; z-index: 100; cursor: zoom-out; }
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(3,5,8,0.94); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 24px; z-index: 100; cursor: zoom-out; }
     .lightbox.open { display: flex; }
-    .lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 16px; border: 3px solid var(--card); }
+    .lightbox img { max-width: 92vw; max-height: 90vh; border: 1px solid rgba(165,224,245,0.3); box-shadow: 0 24px 60px rgba(0,0,0,0.9); }
 
     @media (max-width: 960px) {
-      .nav-links { display: none; }
-      .hero-pond, .leaf-card { padding: 24px 18px; border-radius: 22px; }
-      .hero-grid, .split, .split.rev { grid-template-columns: 1fr; gap: 26px; }
+      .bar-nav { display: none; }
+      .hero-grid, .split, .split.rev { grid-template-columns: 1fr; gap: 36px; }
       .split.rev .stacks-wrap, .split.rev .vector-stage { order: -1; }
+      .fridge-rig { max-width: 320px; height: 420px; }
       .wide-price-grid { grid-template-columns: 1fr; }
-      .card-stack { width: 144px; height: 264px; }
-      .doorhanger-item { padding-top: 86px; }
-      .leaflet-card { width: 148px; height: 214px; }
-      .leaflet-card[data-pos="0"] { transform: translate3d(-76px, 10px, 0) rotate(-7deg) scale(0.88); }
-      .leaflet-card[data-pos="2"] { transform: translate3d(76px, 10px, 0) rotate(7deg) scale(0.88); }
-      .compare-box { height: 270px; }
+      .card-stack { width: 150px; height: 274px; }
+      .doorhanger-item { padding-top: 90px; }
+      .leaflet-card { width: 150px; height: 218px; }
+      .leaflet-card[data-pos="0"] { transform: translate3d(-80px, 10px, 0) rotate(-7deg) scale(0.88); }
+      .leaflet-card[data-pos="2"] { transform: translate3d(80px, 10px, 0) rotate(7deg) scale(0.88); }
+      .compare-box { height: 290px; }
       .misc-board { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px; min-height: auto; overflow: visible; }
       .misc-item { position: relative; left: auto !important; top: auto !important; width: 100%; transform: none !important; cursor: pointer; }
-      .frog-dock { width: 96px; right: 10px; bottom: 8px; }
-      .frog-speech { bottom: 92px; width: 185px; font-size: 11px; }
-      .pond-tip { left: 10px; bottom: 10px; font-size: 9px; max-width: 60vw; }
+      .whisper-hint { left: 12px; bottom: 10px; font-size: 9px; }
     }
   </style>
 </head>
 <body>
 
-  <canvas id="pondCanvas"></canvas>
-  <div class="pond-tip">🐸 кликни по мушке или сделай двойной клик — лягушка поймает</div>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="dark-beam" id="darkBeam" aria-hidden="true"></div>
+  <canvas id="horrorCanvas"></canvas>
+  <div class="note-layer" id="noteLayer"></div>
 
-  <!-- Живая лягушка-охотник на кувшинке -->
-  <div class="frog-dock" id="frogDock" title="Нажми на лягушку!">
-    <div class="frog-speech" id="frogSpeech">Ква! Поймаем все правки 🐸</div>
-    <svg viewBox="0 0 150 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Лягушка-дизайнер">
-      <!-- Зонтик из листика (появляется в дождик) -->
-      <g class="frog-umbrella">
-        <path d="M108 80 Q114 48 100 18" stroke="#3b7449" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M40 24 C56 -2, 118 -2, 138 22 C112 16, 70 16, 40 24 Z" fill="#599867" stroke="#1e2e24" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M90 18 L66 13 M92 16 L116 14" stroke="#3b7449" stroke-width="1.6" stroke-linecap="round"/>
-      </g>
-
-      <!-- Кувшинка -->
-      <path d="M16 106 C16 90, 44 82, 76 82 C108 82, 136 90, 136 106 C136 120, 110 126, 78 126 C46 126, 20 120, 16 106 Z" fill="#77b27d" stroke="#1e2e24" stroke-width="2.8"/>
-      <path d="M126 98 L104 104 L132 111" fill="#f1f5ea" stroke="#1e2e24" stroke-width="2.4" stroke-linejoin="round"/>
-
-      <!-- Пухлое тельце лягушки -->
-      <ellipse cx="75" cy="84" rx="44" ry="30" fill="#84c381" stroke="#1e2e24" stroke-width="3"/>
-      <!-- Светлое пузико -->
-      <ellipse cx="75" cy="94" rx="28" ry="15" fill="#e4f0cf"/>
-
-      <!-- Глазницы сверху -->
-      <circle id="fEyeL" cx="53" cy="54" r="14" fill="#84c381" stroke="#1e2e24" stroke-width="3"/>
-      <circle cx="53" cy="54" r="9.5" fill="#fff" stroke="#1e2e24" stroke-width="2"/>
-      <circle id="fPupilL" cx="53" cy="54" r="4.5" fill="#1e2e24"/>
-      <circle id="fShineL" cx="55" cy="52" r="1.7" fill="#fff"/>
-
-      <circle id="fEyeR" cx="97" cy="54" r="14" fill="#84c381" stroke="#1e2e24" stroke-width="3"/>
-      <circle cx="97" cy="54" r="9.5" fill="#fff" stroke="#1e2e24" stroke-width="2"/>
-      <circle id="fPupilR" cx="97" cy="54" r="4.5" fill="#1e2e24"/>
-      <circle id="fShineR" cx="99" cy="52" r="1.7" fill="#fff"/>
-
-      <!-- Румянец и широкая улыбка -->
-      <ellipse cx="44" cy="75" rx="7.5" ry="4.2" fill="#f497b6" opacity="0.85"/>
-      <ellipse cx="106" cy="75" rx="7.5" ry="4.2" fill="#f497b6" opacity="0.85"/>
-      <path d="M55 75 Q75 86 95 75" stroke="#1e2e24" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-
-      <!-- Лапки -->
-      <path d="M40 104 Q32 110 44 112 M110 104 Q118 110 106 112" stroke="#1e2e24" stroke-width="2.8" stroke-linecap="round"/>
-    </svg>
-  </div>
+  <button type="button" class="whisper-hint" id="noteHintBtn">❄️ двойной клик — оставить записку</button>
 
   <div class="page-layer">
-    <!-- === ВЕРХНЯЯ ПАНЕЛЬ === -->
-    <nav class="nav-bar">
-      <div class="nav-inner">
-        <a href="#hero" class="brand">
-          <span class="brand-leaf">🐸 КВА</span>
-          ТВОЙ НИК
+    <!-- === ТАБЛО ХОЛОДИЛЬНИКА === -->
+    <nav class="fridge-bar">
+      <div class="fridge-bar-inner">
+        <a href="#hero" class="brand-id">
+          <span class="rec-dot"></span>
+          ХОЛОДИЛЬНИК №04 // ТВОЙ НИК
         </a>
 
-        <div class="nav-links">
+        <div class="bar-nav">
           <a href="#vizitki">Визитки</a>
           <a href="#flyers">Флаеры</a>
           <a href="#booklets">Буклеты</a>
           <a href="#vector">Вектор</a>
-          <a href="#misc">Мелочи</a>
+          <a href="#misc">Дно</a>
         </div>
 
-        <div class="nav-actions">
-          <button type="button" class="pill-btn" id="rainBtn">🌧️ Дождик</button>
-          <a href="#contacts" class="pill-btn" style="background:var(--butter)">Написать</a>
+        <div class="bar-controls">
+          <div class="temp-led" id="tempLed">+4°C</div>
+          <button type="button" class="night-btn" id="nightToggleBtn" title="Погасить свет на кухне">🔦 03:00</button>
         </div>
       </div>
     </nav>
 
-    <!-- === ГЛАВНЫЙ ЭКРАН === -->
+    <!-- === ГЛАВНЫЙ ЭКРАН: НОЧНОЙ ХОЛОДИЛЬНИК === -->
     <header class="hero" id="hero">
       <div class="container">
-        <div class="hero-pond">
-          <div class="hero-top-row">
-            <span class="hero-tag">🌿 Графический дизайн • Беларусь • 2026</span>
-            <span class="bug-counter">🦟 Поймано правок: <span id="bugsCaught">0</span></span>
+        <div class="hero-grid">
+          <div>
+            <div class="hero-kicker">REC 03:14 • КАМЕРА КУХНИ • БЕЛАРУСЬ</div>
+            <h1>ХОЛОДНЫЙ<br>РАСЧЁТ <span>И ДИЗАЙН</span></h1>
+            <p class="hero-lead">
+              Полиграфия и отрисовка в вектор, которые хранятся идеально: <b>чистый CMYK, 300 DPI, точные вылеты и кривые</b>. Не пугайся, если внутри холодильника кто-то моргнёт — он просто проверяет твой макет.
+            </p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-blood" id="heroOpenBtn">Открыть холодильник</button>
+              <a href="#vizitki" class="btn">Осмотреть полки ↓</a>
+            </div>
           </div>
 
-          <div class="hero-grid">
-            <div>
-              <h1>Спокойный дизайн без <span>ква-дратных</span> пикселей</h1>
-              <p class="hero-lead">
-                Делаю визитки, еврофлаеры, дорхенгеры, буклеты в 3 сложения, отрисовку в вектор и штучную полиграфию. Готовлю макеты строго под требования типографий.
-              </p>
-              <div class="hero-btns">
-                <a href="#vizitki" class="btn">Смотреть работы ↓</a>
-                <a href="https://t.me/ТВОЙ_НИК" target="_blank" class="btn btn-light">Обсудить в Telegram</a>
+          <div>
+            <div class="fridge-rig" id="fridgeRig">
+              <!-- Внутренность холодильника -->
+              <div class="fridge-body">
+                <div class="fridge-bulb" aria-hidden="true"></div>
+                <div class="inside-shelves">
+                  <div class="glass-shelf">
+                    <div class="jar"></div><div class="jar red"></div><div class="jar"></div>
+                  </div>
+                  <div class="glass-shelf">
+                    <div class="lurker">
+                      <div class="lurker-eyes"><span class="lurker-eye"></span><span class="lurker-eye"></span></div>
+                    </div>
+                  </div>
+                  <div class="glass-shelf">
+                    <div class="jar red"></div><div class="jar"></div>
+                  </div>
+                </div>
+                <div class="fridge-log" id="fridgeLog">Дверца открыта. Что-то внутри проверяет шрифты...</div>
+              </div>
+
+              <!-- 3D-Дверца -->
+              <div class="fridge-door" id="fridgeDoor" title="Нажми, чтобы открыть холодильник">
+                <div class="door-top">
+                  <span class="door-badge">МИНСК-04</span>
+                  <span class="temp-led" style="font-size:11px">-18°C</span>
+                </div>
+                <div class="door-handle"></div>
+                <div class="door-notes">
+                  <div class="magnet-note">НЕ ОТКРЫВАТЬ ПОСЛЕ 03:00.<br>ТАМ ЖИВУТ ИСХОДНИКИ.</div>
+                  <div class="magnet-note">Если макет в RGB —<br>оно разозлится...</div>
+                </div>
+                <div class="door-cta">[ Кликни, чтобы открыть дверцу ]</div>
               </div>
             </div>
-
-            <div class="hero-notes">
-              <div class="pond-note">
-                <div class="pond-ico">🖨️</div>
-                <div><b>Готово к печати</b><small>CMYK, 300 DPI, вылеты, кривые — без сюрпризов</small></div>
-              </div>
-              <div class="pond-note">
-                <div class="pond-ico">✒️</div>
-                <div><b>Ручная векторизация</b><small>Аккуратные узлы под плоттер, лазер и шелкографию</small></div>
-              </div>
-              <div class="pond-note">
-                <div class="pond-ico">🐸</div>
-                <div><b>Антистресс-подход</b><small>Кликай по летающим мушкам — лягушка съест все правки</small></div>
-              </div>
+            <div class="door-toggle-row">
+              <button type="button" class="mini-btn" id="closeDoorBtn" style="display:none">Захлопнуть дверцу</button>
             </div>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- === 1. ВИЗИТКИ === -->
-    <section class="reveal" id="vizitki">
+    <!-- === ПОЛКА 01: ВИЗИТКИ === -->
+    <section class="reveal" id="vizitki" data-temp="+4°C">
       <div class="container">
-        <div class="leaf-card split">
+        <div class="split">
           <div>
             <div class="bc-stage" id="bcStage">
-              <div class="bc-card"><div class="ph-top"><span>01 / 90×50</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 01</div><img src="vizitka1.jpg" alt="Визитка 1" onerror="this.remove()"></div>
-              <div class="bc-card"><div class="ph-top"><span>02 / 90×50</span><span class="ph-dot" style="background:var(--butter)"></span></div><div class="ph-title">Визитка 02</div><img src="vizitka2.jpg" alt="Визитка 2" onerror="this.remove()"></div>
-              <div class="bc-card"><div class="ph-top"><span>03 / 90×50</span><span class="ph-dot" style="background:var(--coral)"></span></div><div class="ph-title">Визитка 03</div><img src="vizitka3.jpg" alt="Визитка 3" onerror="this.remove()"></div>
-              <div class="bc-card"><div class="ph-top"><span>04 / 90×50</span><span class="ph-dot" style="background:var(--blush)"></span></div><div class="ph-title">Визитка 04</div><img src="vizitka4.jpg" alt="Визитка 4" onerror="this.remove()"></div>
-              <div class="bc-card"><div class="ph-top"><span>05 / 90×50</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 05</div><img src="vizitka5.jpg" alt="Визитка 5" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>ОБРАЗЕЦ 01</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 01</div><img src="vizitka1.jpg" alt="Визитка 1" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>ОБРАЗЕЦ 02</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 02</div><img src="vizitka2.jpg" alt="Визитка 2" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>ОБРАЗЕЦ 03</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 03</div><img src="vizitka3.jpg" alt="Визитка 3" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>ОБРАЗЕЦ 04</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 04</div><img src="vizitka4.jpg" alt="Визитка 4" onerror="this.remove()"></div>
+              <div class="bc-card"><div class="ph-top"><span>ОБРАЗЕЦ 05</span><span class="ph-dot"></span></div><div class="ph-title">Визитка 05</div><img src="vizitka5.jpg" alt="Визитка 5" onerror="this.remove()"></div>
             </div>
             <div class="stage-controls">
               <button type="button" class="circle-btn" onclick="stepCards(-1)">←</button>
-              <span class="stage-hint">Потяни мышкой • клик увеличит</span>
+              <span class="stage-hint">Потяни колоду • клик увеличит</span>
               <button type="button" class="circle-btn" onclick="stepCards(1)">→</button>
             </div>
           </div>
 
           <div class="price-scope">
-            <div class="sec-kicker">01 • Полиграфия</div>
+            <div class="shelf-tag">Полка 01 <b>// +4°C</b></div>
             <h2>Визитки</h2>
-            <p class="sec-desc">Уверенная композиция, читаемый шрифт и предсказуемый цвет после печати.</p>
-            <span class="prepress-note">Только дизайн и подготовка к печати • BYN</span>
+            <p class="sec-desc">Строгая вёрстка, выверенные отступы и никаких кошмаров при резке. Отдаю файлы, полностью готовые для типографии.</p>
+            <span class="prepress-note">Только дизайн и допечатная подготовка • BYN</span>
 
             <div class="price-list">
               <div class="price-item" data-name="Односторонняя визитка (4+0)" data-price="35">
                 <div><div class="price-name">Односторонняя (4+0)</div><div class="price-note">2 концепции, 2 круга правок, CMYK + вылеты</div></div>
-                <div class="price-val">от 35 BYN</div>
+                <div class="price-val">от 35 <span>BYN</span></div>
               </div>
               <div class="price-item selected" data-name="Двусторонняя визитка (4+4)" data-price="50">
                 <div><div class="price-name">Двусторонняя (4+4)</div><div class="price-note">Дизайн обеих сторон + допечатная подготовка</div></div>
-                <div class="price-val">от 50 BYN</div>
+                <div class="price-val">от 50 <span>BYN</span></div>
               </div>
               <div class="price-item" data-name="Адаптация визитки на сотрудника" data-price="10">
                 <div><div class="price-name">Адаптация на сотрудника</div><div class="price-note">Замена ФИО и контактов в готовом макете</div></div>
-                <div class="price-val">от 10 BYN</div>
+                <div class="price-val">от 10 <span>BYN</span></div>
               </div>
             </div>
 
@@ -611,28 +681,28 @@
       </div>
     </section>
 
-    <!-- === 2. ЕВРОФЛАЕРЫ И ДОРХЕНГЕРЫ === -->
-    <section class="reveal" id="flyers">
+    <!-- === ПОЛКА 02: ЕВРОФЛАЕРЫ И ДОРХЕНГЕРЫ === -->
+    <section class="reveal" id="flyers" data-temp="+1°C">
       <div class="container">
-        <div class="leaf-card split rev">
+        <div class="split rev">
           <div class="price-scope">
-            <div class="sec-kicker">02 • Раздатка</div>
+            <div class="shelf-tag">Полка 02 <b>// +1°C</b></div>
             <h2>Еврофлаеры и дорхенгеры</h2>
-            <p class="sec-desc">Форматы, которые сразу доносят оффер. Для дорхенгеров готовлю точный векторный штамп вырубки под ручку.</p>
-            <span class="prepress-note">Только дизайн и подготовка к печати • BYN</span>
+            <p class="sec-desc">Флаеры, которые не летят в урну, и дорхенгеры с точным штампом вырубки — хоть для бизнеса, хоть на дверь мотеля «Не входить».</p>
+            <span class="prepress-note">Только дизайн и допечатная подготовка • BYN</span>
 
             <div class="price-list">
               <div class="price-item" data-name="Еврофлаер 1 сторона (99×210)" data-price="55">
-                <div><div class="price-name">Еврофлаер (4+0)</div><div class="price-note">99×210 мм, 1 сторона, вылеты под обрез</div></div>
-                <div class="price-val">от 55 BYN</div>
+                <div><div class="price-name">Еврофлаер (4+0)</div><div class="price-note">Формат 99×210 мм, 1 сторона, вылеты под обрез</div></div>
+                <div class="price-val">от 55 <span>BYN</span></div>
               </div>
               <div class="price-item selected" data-name="Еврофлаер 2 стороны (99×210)" data-price="75">
                 <div><div class="price-name">Еврофлаер (4+4)</div><div class="price-note">Двусторонний дизайн + подготовка к типографии</div></div>
-                <div class="price-val">от 75 BYN</div>
+                <div class="price-val">от 75 <span>BYN</span></div>
               </div>
               <div class="price-item" data-name="Дорхенгер (2 стороны + контур вырубки)" data-price="70">
-                <div><div class="price-name">Дорхенгер (4+4)</div><div class="price-note">Дизайн обеих сторон + контур вырубки под ручку</div></div>
-                <div class="price-val">от 70 BYN</div>
+                <div><div class="price-name">Дорхенгер (4+4)</div><div class="price-note">Дизайн обеих сторон + точный контур вырубки</div></div>
+                <div class="price-val">от 70 <span>BYN</span></div>
               </div>
             </div>
 
@@ -647,8 +717,8 @@
               <div class="stack-col">
                 <div class="card-stack" title="Клик — перелистнуть">
                   <div class="stack-item" data-pos="0"><div class="ph-top"><span>99×210</span><span class="ph-dot"></span></div><div class="ph-title">Еврофлаер 01</div><img src="flyer1.jpg" alt="Еврофлаер 1" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"><button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button></div>
-                  <div class="stack-item" data-pos="1"><div class="ph-top"><span>99×210</span><span class="ph-dot" style="background:var(--butter)"></span></div><div class="ph-title">Еврофлаер 02</div><img src="flyer2.jpg" alt="Еврофлаер 2" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"><button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button></div>
-                  <div class="stack-item" data-pos="2"><div class="ph-top"><span>99×210</span><span class="ph-dot" style="background:var(--coral)"></span></div><div class="ph-title">Еврофлаер 03</div><img src="flyer3.jpg" alt="Еврофлаер 3" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"><button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button></div>
+                  <div class="stack-item" data-pos="1"><div class="ph-top"><span>99×210</span><span class="ph-dot"></span></div><div class="ph-title">Еврофлаер 02</div><img src="flyer2.jpg" alt="Еврофлаер 2" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"><button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button></div>
+                  <div class="stack-item" data-pos="2"><div class="ph-top"><span>99×210</span><span class="ph-dot"></span></div><div class="ph-title">Еврофлаер 03</div><img src="flyer3.jpg" alt="Еврофлаер 3" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()"><button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button></div>
                 </div>
                 <div class="stack-label">Еврофлаеры • клик листает</div>
               </div>
@@ -656,19 +726,19 @@
               <div class="stack-col">
                 <div class="card-stack" title="Клик — перелистнуть">
                   <div class="stack-item doorhanger-item" data-pos="0">
-                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="#1e2e24" stroke-width="2.2"/></svg>
-                    <div class="ph-top"><span>Вырубка</span><span class="ph-dot" style="background:var(--blush)"></span></div><div class="ph-title">Дорхенгер 01</div>
+                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="rgba(165,224,245,0.48)" stroke-width="1.4"/></svg>
+                    <div class="ph-top"><span>Вырубка</span><span class="ph-dot"></span></div><div class="ph-title">Дорхенгер 01</div>
                     <img src="doorhanger1.jpg" alt="Дорхенгер 1" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">
                     <button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button>
                   </div>
                   <div class="stack-item doorhanger-item" data-pos="1">
-                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="#1e2e24" stroke-width="2.2"/></svg>
-                    <div class="ph-top"><span>Вырубка</span><span class="ph-dot" style="background:var(--butter)"></span></div><div class="ph-title">Дорхенгер 02</div>
+                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="rgba(165,224,245,0.34)" stroke-width="1.4"/></svg>
+                    <div class="ph-top"><span>Вырубка</span><span class="ph-dot"></span></div><div class="ph-title">Дорхенгер 02</div>
                     <img src="doorhanger2.jpg" alt="Дорхенгер 2" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">
                     <button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button>
                   </div>
                   <div class="stack-item doorhanger-item" data-pos="2">
-                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="#1e2e24" stroke-width="2.2"/></svg>
+                    <svg class="dh-outline" viewBox="0 0 100 220" preserveAspectRatio="none"><path d="M14 1 H86 Q99 1 99 14 V36 L66.3 44.4 A18 18 0 1 0 67.7 55.1 L99 46 V206 Q99 219 86 219 H14 Q1 219 1 206 V14 Q1 1 14 1 Z" fill="none" stroke="rgba(165,224,245,0.24)" stroke-width="1.4"/></svg>
                     <div class="ph-top"><span>Вырубка</span><span class="ph-dot"></span></div><div class="ph-title">Дорхенгер 03</div>
                     <img src="doorhanger3.jpg" alt="Дорхенгер 3" onload="this.parentElement.classList.add('has-img')" onerror="this.remove()">
                     <button type="button" class="zoom-badge" onclick="event.stopPropagation(); openCardImg(this.parentElement)">⤢</button>
@@ -682,10 +752,10 @@
       </div>
     </section>
 
-    <!-- === 3. ЛИСТОВКИ И ЕВРОБУКЛЕТЫ === -->
-    <section class="reveal" id="booklets">
+    <!-- === ПОЛКА 03: ЛИСТОВКИ И БУКЛЕТЫ === -->
+    <section class="reveal" id="booklets" data-temp="-4°C">
       <div class="container">
-        <div class="leaf-card split">
+        <div class="split">
           <div class="booklet-stage">
             <div class="trifold-scene folded" id="trifoldScene" title="Клик — развернуть или сложить">
               <div class="trifold-wrap" id="trifoldWrap">
@@ -697,36 +767,36 @@
 
             <div class="leaflets-deck" id="leafletsDeck">
               <div class="leaflet-card" data-pos="0"><div class="ph-top"><span>A5</span><span class="ph-dot"></span></div><div class="ph-title">Листовка 01</div><img src="listovka1.jpg" alt="Листовка 1" onerror="this.remove()"></div>
-              <div class="leaflet-card" data-pos="1"><div class="ph-top"><span>A4</span><span class="ph-dot" style="background:var(--coral)"></span></div><div class="ph-title">Листовка 02</div><img src="listovka2.jpg" alt="Листовка 2" onerror="this.remove()"></div>
-              <div class="leaflet-card" data-pos="2"><div class="ph-top"><span>A5</span><span class="ph-dot" style="background:var(--butter)"></span></div><div class="ph-title">Листовка 03</div><img src="listovka3.jpg" alt="Листовка 3" onerror="this.remove()"></div>
+              <div class="leaflet-card" data-pos="1"><div class="ph-top"><span>A4</span><span class="ph-dot"></span></div><div class="ph-title">Листовка 02</div><img src="listovka2.jpg" alt="Листовка 2" onerror="this.remove()"></div>
+              <div class="leaflet-card" data-pos="2"><div class="ph-top"><span>A5</span><span class="ph-dot"></span></div><div class="ph-title">Листовка 03</div><img src="listovka3.jpg" alt="Листовка 3" onerror="this.remove()"></div>
             </div>
 
             <div class="stage-controls">
-              <button type="button" class="mini-btn active" id="tabBooklet" onclick="switchPrintView('booklet')">Буклет 3x</button>
-              <button type="button" class="mini-btn" id="tabLeaflet" onclick="switchPrintView('leaflet')">Листовки</button>
+              <button type="button" class="mini-btn active" id="tabBooklet" onclick="switchPrintView('booklet')">Буклет (3x)</button>
+              <button type="button" class="mini-btn" id="tabLeaflet" onclick="switchPrintView('leaflet')">Листовки А5/А4</button>
               <button type="button" class="mini-btn" id="foldToggleBtn" onclick="toggleFold()">Развернуть</button>
               <button type="button" class="circle-btn" id="nextBookletBtn" onclick="cycleBooklet()" title="Другой буклет">↻</button>
             </div>
           </div>
 
           <div class="price-scope">
-            <div class="sec-kicker">03 • Многополоска</div>
+            <div class="shelf-tag">Полка 03 <b>// -4°C</b></div>
             <h2>Листовки и буклеты</h2>
-            <p class="sec-desc">Удобная иерархия для прайсов и описаний. В евробуклетах на 3 сложения точно рассчитываю полосы под фальцовку (97–100–100 мм).</p>
-            <span class="prepress-note">Только дизайн и подготовка к печати • BYN</span>
+            <p class="sec-desc">Разворачивается без страха: для евробуклетов в 3 сложения точно рассчитываю полосы под фальцовку (97–100–100 мм), чтобы сгиб не резал текст.</p>
+            <span class="prepress-note">Только дизайн и допечатная подготовка • BYN</span>
 
             <div class="price-list">
               <div class="price-item" data-name="Листовка А6 / А5" data-price="55">
                 <div><div class="price-name">Листовка А6 / А5</div><div class="price-note">1 сторона от 55 BYN, 2 стороны от 75 BYN</div></div>
-                <div class="price-val">от 55 BYN</div>
+                <div class="price-val">от 55 <span>BYN</span></div>
               </div>
               <div class="price-item" data-name="Листовка А4" data-price="75">
-                <div><div class="price-name">Листовка А4</div><div class="price-note">Рекламный лист, афиша или прайс (4+0 / 4+4)</div></div>
-                <div class="price-val">от 75 BYN</div>
+                <div><div class="price-name">Листовка А4</div><div class="price-note">Информационный лист, афиша или прайс (4+0 / 4+4)</div></div>
+                <div class="price-val">от 75 <span>BYN</span></div>
               </div>
-              <div class="price-item selected" data-name="Евробуклет А4 в 3 сложения (6 полос)" data-price="120">
+              <div class="price-item selected" data-name="Евробуклет А4 в 3 сложения (2 фальца, 6 полос)" data-price="120">
                 <div><div class="price-name">Евробуклет (3 сложения)</div><div class="price-note">А4, 2 фальца, 6 полос + разметка под биговку</div></div>
-                <div class="price-val">от 120 BYN</div>
+                <div class="price-val">от 120 <span>BYN</span></div>
               </div>
             </div>
 
@@ -739,28 +809,28 @@
       </div>
     </section>
 
-    <!-- === 4. ОТРИСОВКА В ВЕКТОР === -->
-    <section class="reveal" id="vector">
+    <!-- === МОРОЗИЛКА: ОТРИСОВКА В ВЕКТОР === -->
+    <section class="reveal" id="vector" data-temp="-18°C">
       <div class="container">
-        <div class="leaf-card split rev">
+        <div class="split rev">
           <div class="price-scope">
-            <div class="sec-kicker">04 • Векторизация</div>
+            <div class="shelf-tag">Морозилка <b>// -18°C</b></div>
             <h2>Отрисовка в вектор</h2>
-            <p class="sec-desc">Превращаю размытые картинки, старые логотипы и фото на телефон в идеальные кривые Безье — вручную и без лишних узлов.</p>
+            <p class="sec-desc">Воскрешаю даже самые жуткие пиксельные картинки, старые логотипы и фото из темноты — обвожу всё вручную чистыми кривыми без автотрассировки.</p>
             <span class="prepress-note">CDR • AI • EPS • SVG • PDF под печать, плоттер и лазер</span>
 
             <div class="price-list">
               <div class="price-item" data-name="Векторизация простая" data-price="25">
                 <div><div class="price-name">Простая отрисовка</div><div class="price-note">Геометрический логотип, иконка, надпись или контур</div></div>
-                <div class="price-val">от 25 BYN</div>
+                <div class="price-val">от 25 <span>BYN</span></div>
               </div>
               <div class="price-item selected" data-name="Векторизация средней сложности" data-price="45">
                 <div><div class="price-name">Средняя сложность</div><div class="price-note">Лого с деталями, печать, штамп, эмблема или схема</div></div>
-                <div class="price-val">от 45 BYN</div>
+                <div class="price-val">от 45 <span>BYN</span></div>
               </div>
               <div class="price-item" data-name="Векторизация сложная (иллюстрация / герб)" data-price="80">
                 <div><div class="price-name">Сложная иллюстрация</div><div class="price-note">Много деталей, градиенты, орнамент, отрисовка с фото</div></div>
-                <div class="price-val">от 80 BYN</div>
+                <div class="price-val">от 80 <span>BYN</span></div>
               </div>
             </div>
 
@@ -777,16 +847,17 @@
 
           <div class="vector-stage">
             <div class="compare-box" id="compareBox">
-              <span class="compare-badge badge-before">Мыльный JPG</span>
-              <span class="compare-badge badge-after">Чистый вектор 🌿</span>
+              <span class="compare-badge badge-before">Мыльная улика • JPG</span>
+              <span class="compare-badge badge-after">Чёткий вектор • CDR</span>
               <div class="compare-layer compare-after"><img class="compare-photo" id="vecImgAfter" alt="Вектор"><div class="compare-svg" id="vecSvgAfter"></div></div>
               <div class="compare-layer compare-before"><img class="compare-photo" id="vecImgBefore" alt="Растр"><div class="compare-svg" id="vecSvgBefore"></div></div>
               <div class="compare-line"><div class="compare-knob">↔</div></div>
             </div>
+
             <div class="stage-controls">
-              <button type="button" class="mini-btn active" onclick="setVectorExample(0, this)">Жабка</button>
-              <button type="button" class="mini-btn" onclick="setVectorExample(1, this)">Ботаника</button>
-              <button type="button" class="mini-btn" onclick="setVectorExample(2, this)">Штамп</button>
+              <button type="button" class="mini-btn active" onclick="setVectorExample(0, this)">Око</button>
+              <button type="button" class="mini-btn" onclick="setVectorExample(1, this)">Мотылёк</button>
+              <button type="button" class="mini-btn" onclick="setVectorExample(2, this)">Печать</button>
               <button type="button" class="mini-btn active" id="toggleNodesBtn" onclick="toggleVecNodes(this)">Узлы</button>
               <button type="button" class="mini-btn" id="toggleWireBtn" onclick="toggleWireframe(this)">Каркас</button>
             </div>
@@ -795,75 +866,72 @@
       </div>
     </section>
 
-    <!-- === 5. ПРОЧЕЕ РАЗНОЕ === -->
-    <section class="reveal" id="misc">
+    <!-- === ДНО МОРОЗИЛКИ: ПРОЧЕЕ РАЗНОЕ === -->
+    <section class="reveal" id="misc" data-temp="-32°C">
       <div class="container">
-        <div class="leaf-card">
-          <div class="misc-head">
-            <div>
-              <div class="sec-kicker">05 • Болотце мелочей</div>
-              <h2>Прочее разное</h2>
-              <p class="sec-desc" style="margin-bottom:0; max-width:540px;">Календарики, открытки, сертификаты, стикерпаки и нестандартные штучные заказы. Карточки можно перетаскивать мышкой!</p>
-            </div>
-            <button type="button" class="mini-btn" onclick="scatterMisc()">🌿 Перемешать</button>
+        <div class="misc-head">
+          <div>
+            <div class="shelf-tag">Дно морозилки <b>// -32°C</b></div>
+            <h2>Забытое за банками</h2>
+            <p class="sec-desc" style="margin-bottom:0; max-width:560px;">Календарики, открытки, сертификаты, стикерпаки и штучные странности. Карточки можно свободно перетаскивать мышкой.</p>
           </div>
+          <button type="button" class="mini-btn" onclick="scatterMisc()">↻ Перетряхнуть полку</button>
+        </div>
 
-          <div class="misc-board" id="miscStage">
-            <div class="misc-item"><div class="misc-thumb" style="--tint:#d8ebd2"><span class="misc-ph">70×100</span><img src="misc1.jpg" alt="Календарик" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Календарик</div><div class="misc-title">Карманный 2027</div></div></div>
-            <div class="misc-item"><div class="misc-thumb" style="--tint:#fbe2ea"><span class="misc-ph">Открытка</span><img src="misc2.jpg" alt="Открытка" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Праздник</div><div class="misc-title">Открытка 4+4</div></div></div>
-            <div class="misc-item"><div class="misc-thumb" style="--tint:#fbf0cc"><span class="misc-ph">Сертификат</span><img src="misc3.jpg" alt="Сертификат" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Подарок</div><div class="misc-title">Сертификат</div></div></div>
-            <div class="misc-item"><div class="misc-thumb" style="--tint:#dceee8"><span class="misc-ph">Домик</span><img src="misc4.jpg" alt="Календарь-домик" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Настольный</div><div class="misc-title">Календарь-домик</div></div></div>
-            <div class="misc-item"><div class="misc-thumb" style="--tint:#f9e1d8"><span class="misc-ph">Стикеры</span><img src="misc5.jpg" alt="Стикерпак" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Контур реза</div><div class="misc-title">Стикерпак</div></div></div>
-            <div class="misc-item"><div class="misc-thumb" style="--tint:#e4edd9"><span class="misc-ph">Приглашение</span><img src="misc6.jpg" alt="Приглашение" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Событие</div><div class="misc-title">Приглашение</div></div></div>
+        <div class="misc-board" id="miscStage">
+          <div class="misc-item"><div class="misc-thumb"><span class="misc-ph">70×100</span><img src="misc1.jpg" alt="Календарик" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Календарик</div><div class="misc-title">Карманный 2027</div></div></div>
+          <div class="misc-item"><div class="misc-thumb"><span class="misc-ph">Открытка</span><img src="misc2.jpg" alt="Открытка" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Праздник</div><div class="misc-title">Открытка 4+4</div></div></div>
+          <div class="misc-item"><div class="misc-thumb"><span class="misc-ph">Сертификат</span><img src="misc3.jpg" alt="Сертификат" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Подарок</div><div class="misc-title">Сертификат</div></div></div>
+          <div class="misc-item"><div class="misc-thumb"><span class="misc-ph">Домик</span><img src="misc4.jpg" alt="Календарь-домик" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Настольный</div><div class="misc-title">Календарь-домик</div></div></div>
+          <div class="misc-item"><div class="misc-thumb"><span class="misc-ph">Стикеры</span><img src="misc5.jpg" alt="Стикерпак" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Контур реза</div><div class="misc-title">Стикерпак</div></div></div>
+          <div class="misc-item"><div class="misc-thumb"><span class="misc-ph">Приглашение</span><img src="misc6.jpg" alt="Приглашение" onerror="this.remove()"></div><div class="misc-body"><div class="misc-cat">Событие</div><div class="misc-title">Приглашение</div></div></div>
+        </div>
+
+        <div class="wide-price-box price-scope">
+          <span class="prepress-note">Только дизайн и допечатная подготовка • BYN</span>
+          <div class="price-list wide-price-grid">
+            <div class="price-item selected" data-name="Календарик / открытка / стикер" data-price="40">
+              <div><div class="price-name">Календарик / открытка</div><div class="price-note">Карманный календарь, открытка или наклейка с контуром реза</div></div>
+              <div class="price-val">от 40 <span>BYN</span></div>
+            </div>
+            <div class="price-item" data-name="Подарочный сертификат / приглашение" data-price="60">
+              <div><div class="price-name">Сертификат / приглашение</div><div class="price-note">Двусторонний макет + техническая подготовка к печати</div></div>
+              <div class="price-val">от 60 <span>BYN</span></div>
+            </div>
+            <div class="price-item" data-name="Календарь-домик или квартальный" data-price="85">
+              <div><div class="price-name">Календарь-домик / кварт.</div><div class="price-note">Шапка, рекламные поля, сетка и раскладка под сборку</div></div>
+              <div class="price-val">от 85 <span>BYN</span></div>
+            </div>
           </div>
-
-          <div class="price-scope">
-            <span class="prepress-note">Только дизайн и допечатная подготовка • BYN</span>
-            <div class="price-list wide-price-grid">
-              <div class="price-item selected" data-name="Календарик / открытка / стикер" data-price="40">
-                <div><div class="price-name">Календарик / открытка</div><div class="price-note">Карманный календарь, открытка или наклейка с контуром реза</div></div>
-                <div class="price-val">от 40 BYN</div>
-              </div>
-              <div class="price-item" data-name="Подарочный сертификат / приглашение" data-price="60">
-                <div><div class="price-name">Сертификат / приглашение</div><div class="price-note">Двусторонний макет + техническая подготовка к печати</div></div>
-                <div class="price-val">от 60 BYN</div>
-              </div>
-              <div class="price-item" data-name="Календарь-домик или квартальный" data-price="85">
-                <div><div class="price-name">Календарь-домик / кварт.</div><div class="price-note">Шапка, рекламные поля, сетка и раскладка под сборку</div></div>
-                <div class="price-val">от 85 BYN</div>
-              </div>
-            </div>
-            <div class="order-bar">
-              <div><div class="order-lbl">Ориентировочно</div><div class="order-sum">от 40 <span>BYN</span></div></div>
-              <a class="btn order-btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Обсудить задачу</a>
-            </div>
+          <div class="order-bar">
+            <div><div class="order-lbl">Ориентировочно</div><div class="order-sum">от 40 <span>BYN</span></div></div>
+            <a class="btn order-btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Обсудить задачу</a>
           </div>
         </div>
       </div>
     </section>
 
     <!-- === КОНТАКТЫ + ВАЙБКОДЕР === -->
-    <section id="contacts">
+    <footer id="contacts" data-temp="-40°C">
       <div class="container">
-        <div class="leaf-card footer-card">
-          <div class="sec-kicker">06 • На связи</div>
-          <h2>Присылайте задачу в работу</h2>
-          <p class="sec-desc" style="max-width:480px; margin:0 auto;">Напишите формат, сроки и требования типографии — подскажу стоимость и аккуратно всё соберу.</p>
-          <div class="footer-links">
-            <a class="btn" href="https://t.me/ТВОЙ_НИК" target="_blank">Telegram</a>
-            <a class="btn btn-light" href="mailto:твой@email.com">Email</a>
-            <a class="btn btn-light" href="https://behance.net/ТВОЙ_НИК" target="_blank">Behance</a>
-          </div>
+        <div class="shelf-tag" style="justify-content:center">Связь <b>// -40°C</b></div>
+        <h2>Не оставляй макет в темноте</h2>
+        <p class="sec-desc" style="max-width:480px; margin:0 auto;">Напишите задачу и сроки — отвечу быстрее, чем разморозится морозилка.</p>
 
-          <div class="mono" style="font-size:12px; color:var(--muted);">🌿 ИМЯ ФАМИЛИЯ • 2026 🌿</div>
+        <div class="footer-links">
+          <a class="btn btn-blood" href="https://t.me/ТВОЙ_НИК" target="_blank">Telegram</a>
+          <a class="btn" href="mailto:твой@email.com">Email</a>
+          <a class="btn" href="https://behance.net/ТВОЙ_НИК" target="_blank">Behance</a>
+        </div>
 
-          <div class="vibe-wrap">
-            <button type="button" class="vibe-btn" id="vibeBtn">⚡ да, я вайбкодер и горжусь этим</button>
-            <div class="vibe-status" id="vibeStatus">нажми, чтобы лягушка подпрыгнула от гордости</div>
-          </div>
+        <div class="mono" style="font-size:11px; letter-spacing:0.28em; color:var(--muted);">[ ИМЯ ФАМИЛИЯ • ОБЪЕКТ №04 • 2026 ]</div>
+
+        <div class="vibe-wrap">
+          <button type="button" class="vibe-btn" id="vibeBtn">⚡ да, я вайбкодер и горжусь этим</button>
+          <div class="vibe-status" id="vibeStatus">система стабильна • уровень аномалий: 0%</div>
         </div>
       </div>
-    </section>
+    </footer>
   </div>
 
   <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightbox-img" src="" alt=""></div>
@@ -871,223 +939,175 @@
   <script>
     const TELEGRAM_USER = "ТВОЙ_НИК"; // Укажи свой логин в Telegram без @
 
-    // === 1. ЛЯГУШКА, МУШКИ-ПРАВКИ, ЯЗЫК И УЮТНЫЙ ДОЖДИК ===
-    const canvas = document.getElementById('pondCanvas'), ctx = canvas.getContext('2d');
-    const frogDock = document.getElementById('frogDock');
-    const frogSpeech = document.getElementById('frogSpeech');
-    const bugsCaughtEl = document.getElementById('bugsCaught');
-    const fEyeL = document.getElementById('fEyeL'), fPupilL = document.getElementById('fPupilL'), fShineL = document.getElementById('fShineL');
-    const fEyeR = document.getElementById('fEyeR'), fPupilR = document.getElementById('fPupilR'), fShineR = document.getElementById('fShineR');
-
-    const BUG_LABELS = ['поиграть со шрифтом', 'лого побольше!', 'срочно вчера', 'в RGB прокатит?', 'а можно бесплатно?', 'микро-правка'];
-    const FROG_QUOTES = [
-      'Ам! Правка съедена 🐸', 'Вкусный был баг, давай ещё!', 'Шрифты в кривых — сплю спокойно',
-      'Ква-лифицированный дизайн ✨', 'Одобрено Советом Кувшинок 🌿', 'Не переживай, всё в CMYK!'
+    // === 1. ИНТЕРАКТИВНЫЙ ХОЛОДИЛЬНИК (ОТКРЫТИЕ ДВЕРЦЫ + ЗАПИСКИ) ===
+    const fridgeRig = document.getElementById('fridgeRig');
+    const fridgeDoor = document.getElementById('fridgeDoor');
+    const heroOpenBtn = document.getElementById('heroOpenBtn');
+    const closeDoorBtn = document.getElementById('closeDoorBtn');
+    const fridgeLog = document.getElementById('fridgeLog');
+    const FRIDGE_MESSAGES = [
+      '03:14 — Оно проверило твой макет. Шрифты в кривых. Можно спать.',
+      'Внутри только холодный свет, идеальный CMYK и кто-то смотрит...',
+      'Срок годности исходников истёк в 1998. Но я всё отрисую заново.',
+      'Кто опять положил в морозилку логотип из Word?!',
+      'Температура падает... зато вылеты по 2 мм на месте.'
     ];
+    let openCount = 0;
 
-    let bugs = [], raindrops = [], ripples = [], bursts = [];
-    let tongue = null, bugsCaught = 0, speechTimer = null, isRaining = false;
-
-    function spawnBug() {
-      const w = window.innerWidth, h = window.innerHeight;
-      return {
-        x: Math.random() * w, y: 80 + Math.random() * (h - 200),
-        vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.1,
-        phase: Math.random() * Math.PI * 2,
-        label: BUG_LABELS[Math.floor(Math.random() * BUG_LABELS.length)],
-        caught: false
-      };
+    function setFridgeOpen(isOpen) {
+      fridgeRig.classList.toggle('open', isOpen);
+      closeDoorBtn.style.display = isOpen ? '' : 'none';
+      heroOpenBtn.textContent = isOpen ? 'Захлопнуть дверцу' : 'Открыть холодильник';
+      if (isOpen) {
+        fridgeLog.textContent = FRIDGE_MESSAGES[openCount++ % FRIDGE_MESSAGES.length];
+        spawnFrostBurst();
+        if (openCount % 2 === 0) {
+          fridgeRig.classList.add('glitch');
+          setTimeout(() => fridgeRig.classList.remove('glitch'), 650);
+        }
+      }
     }
+    fridgeDoor.addEventListener('click', () => setFridgeOpen(true));
+    heroOpenBtn.addEventListener('click', () => setFridgeOpen(!fridgeRig.classList.contains('open')));
+    closeDoorBtn.addEventListener('click', () => setFridgeOpen(false));
 
-    function resizePond() {
-      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-      if (bugs.length === 0) bugs = Array.from({ length: 5 }, spawnBug);
-      raindrops = Array.from({ length: 55 }, () => ({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        len: 10 + Math.random() * 14, spd: 5.5 + Math.random() * 4
-      }));
-    }
-    resizePond(); window.addEventListener('resize', resizePond);
+    // === 2. РЕЖИМ 03:00 (ФОНАРИК) И ТЕРМОМЕТР ПРИ СКРОЛЛЕ ===
+    const nightBtn = document.getElementById('nightToggleBtn');
+    nightBtn.addEventListener('click', () => {
+      const on = document.body.classList.toggle('night-mode');
+      nightBtn.classList.toggle('active', on);
+      nightBtn.textContent = on ? '💡 Включить свет' : '🔦 03:00';
+    });
 
-    function sayFrog(text) {
-      frogSpeech.textContent = text;
-      frogSpeech.classList.add('show');
-      clearTimeout(speechTimer);
-      speechTimer = setTimeout(() => frogSpeech.classList.remove('show'), 2500);
-    }
-
-    function moveFrogEye(eyeEl, pEl, sEl, bx, by, mx, my) {
-      const r = eyeEl.getBoundingClientRect();
-      const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
-      const ang = Math.atan2(dy, dx), dist = Math.min(3.4, Math.hypot(dx, dy) / 40);
-      const ox = Math.cos(ang) * dist, oy = Math.sin(ang) * dist;
-      pEl.setAttribute('cx', (bx + ox).toFixed(2)); pEl.setAttribute('cy', (by + oy).toFixed(2));
-      sEl.setAttribute('cx', (bx + ox + 1.8).toFixed(2)); sEl.setAttribute('cy', (by + oy - 2).toFixed(2));
-    }
-
-    window.addEventListener('mousemove', e => {
-      moveFrogEye(fEyeL, fPupilL, fShineL, 53, 54, e.clientX, e.clientY);
-      moveFrogEye(fEyeR, fPupilR, fShineR, 97, 54, e.clientX, e.clientY);
+    const tempLed = document.getElementById('tempLed');
+    const tempSections = Array.from(document.querySelectorAll('[data-temp]'));
+    window.addEventListener('scroll', () => {
+      const mid = window.scrollY + window.innerHeight * 0.4;
+      let cur = '+4°C';
+      tempSections.forEach(s => { if (mid >= s.offsetTop) cur = s.dataset.temp; });
+      if (tempLed) tempLed.textContent = cur;
     }, { passive: true });
 
-    function shootTongue(tx, ty, targetBug) {
-      const r = frogDock.getBoundingClientRect();
-      tongue = {
-        sx: r.left + r.width * 0.5, sy: r.top + r.height * 0.58,
-        tx, ty, progress: 0, phase: 'out', bug: targetBug || null
-      };
-      if (targetBug) targetBug.caught = true;
-    }
+    // === 3. ХОЛСТ: МОРОЗНЫЙ ПАР + ГЛАЗА В ТЕМНОТЕ (ЗАХЛОПЫВАЮТСЯ ОТ КУРСОРА) + САЛЮТ ===
+    const canvas = document.getElementById('horrorCanvas'), ctx = canvas.getContext('2d');
+    const mouse = { x: -999, y: -999 };
+    const mist = [], eyes = [], bursts = [];
 
-    // Клик по мушке или двойной клик по экрану запускает язык лягушки
-    window.addEventListener('click', e => {
-      if (e.target.closest('#frogDock')) return;
-      for (const b of bugs) {
-        if (!b.caught && Math.hypot(b.x - e.clientX, b.y - e.clientY) < 34) {
-          shootTongue(b.x, b.y, b);
-          return;
-        }
+    function resizeCanvas() {
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      mist.length = 0;
+      for (let i = 0; i < 36; i++) {
+        mist.push({
+          x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+          r: 1.2 + Math.random() * 2.4, vx: (Math.random() - 0.5) * 0.35, vy: 0.25 + Math.random() * 0.55,
+          a: 0.08 + Math.random() * 0.16
+        });
       }
-    });
-    window.addEventListener('dblclick', e => {
-      if (e.target.closest('button, a, .compare-box, .bc-stage, .card-stack, #frogDock')) return;
-      shootTongue(e.clientX, e.clientY, null);
-    });
+    }
+    resizeCanvas(); window.addEventListener('resize', resizeCanvas);
 
-    frogDock.addEventListener('click', () => {
-      frogDock.classList.add('hop');
-      setTimeout(() => frogDock.classList.remove('hop'), 320);
-      sayFrog(isRaining ? 'Под листиком так уютно! 🌧️🌿' : FROG_QUOTES[Math.floor(Math.random() * FROG_QUOTES.length)]);
-      const r = frogDock.getBoundingClientRect();
-      spawnBurst(r.left + r.width / 2, r.top + 10, ['🌿', '✨', 'ква!', '💚'], 8);
-    });
-
-    document.getElementById('rainBtn').addEventListener('click', function() {
-      isRaining = document.body.classList.toggle('rain-mode');
-      this.classList.toggle('active', isRaining);
-      this.textContent = isRaining ? '☀️ Солнышко' : '🌧️ Дождик';
-      sayFrog(isRaining ? 'О, дождик! Достаю зонтик 🌿' : 'Ура, снова солнышко! ☀️');
-    });
-
-    function spawnBurst(x, y, symbols, count) {
-      for (let i = 0; i < count; i++) {
-        const ang = -Math.PI * Math.random() - (Math.random() - 0.5) * 0.7, spd = 2.5 + Math.random() * 4.2;
-        bursts.push({
-          x: x + (Math.random() - 0.5) * 36, y,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.8,
-          text: symbols[Math.floor(Math.random() * symbols.length)],
-          alpha: 1, rot: (Math.random() - 0.5) * 0.4
+    function spawnFrostBurst() {
+      const r = fridgeRig.getBoundingClientRect();
+      for (let i = 0; i < 24; i++) {
+        mist.push({
+          x: r.left + r.width * (0.2 + Math.random() * 0.6),
+          y: r.top + r.height * (0.2 + Math.random() * 0.6),
+          r: 2 + Math.random() * 4, vx: (Math.random() - 0.3) * 2.2, vy: 0.8 + Math.random() * 1.4,
+          a: 0.38, temp: true
         });
       }
     }
 
-    function renderPond(time) {
+    function updatePtr(x, y) {
+      mouse.x = x; mouse.y = y;
+      document.documentElement.style.setProperty('--mx', x + 'px');
+      document.documentElement.style.setProperty('--my', y + 'px');
+    }
+    window.addEventListener('mousemove', e => updatePtr(e.clientX, e.clientY), { passive: true });
+    window.addEventListener('touchmove', e => { if (e.touches[0]) updatePtr(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+
+    // Появление жутких глаз на тёмных краях экрана
+    setInterval(() => {
+      const maxEyes = document.body.classList.contains('night-mode') ? 5 : 2;
+      if (eyes.length >= maxEyes) return;
+      const side = Math.random() < 0.5;
+      const x = side ? (24 + Math.random() * Math.min(180, canvas.width * 0.2)) : (canvas.width - 24 - Math.random() * Math.min(180, canvas.width * 0.2));
+      const y = 90 + Math.random() * (canvas.height - 160);
+      if (Math.hypot(x - mouse.x, y - mouse.y) < 180) return;
+      eyes.push({ x, y, open: 0, closing: false, red: Math.random() < 0.32, born: performance.now(), life: 3600 + Math.random() * 3400 });
+    }, 1600);
+
+    function renderHorror(now) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Дождь и круги на воде
-      if (isRaining) {
-        ctx.strokeStyle = 'rgba(59, 116, 73, 0.34)';
-        ctx.lineWidth = 1.3;
-        raindrops.forEach(d => {
-          d.y += d.spd; d.x -= 1.1;
-          if (d.y > canvas.height) {
-            if (Math.random() < 0.22) ripples.push({ x: d.x, y: canvas.height - 14 - Math.random() * 50, r: 2, maxR: 34, alpha: 0.45 });
-            d.y = -20; d.x = Math.random() * (canvas.width + 80);
-          }
-          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2.4, d.y + d.len); ctx.stroke();
-        });
+      // Морозный пар / иней
+      for (let i = mist.length - 1; i >= 0; i--) {
+        const m = mist[i];
+        m.x += m.vx + Math.sin(now * 0.001 + i) * 0.15; m.y += m.vy;
+        if (m.temp) { m.a -= 0.004; if (m.a <= 0) { mist.splice(i, 1); continue; } }
+        else if (m.y > canvas.height + 10) { m.y = -10; m.x = Math.random() * canvas.width; }
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(198, 243, 255, ${m.a.toFixed(3)})`; ctx.fill();
       }
 
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i]; rp.r += 0.9; rp.alpha *= 0.95;
-        if (rp.alpha < 0.02 || rp.r > rp.maxR) { ripples.splice(i, 1); continue; }
-        ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(59, 116, 73, ${rp.alpha.toFixed(3)})`; ctx.lineWidth = 1.2; ctx.stroke();
-      }
+      // Глаза в темноте
+      for (let i = eyes.length - 1; i >= 0; i--) {
+        const e = eyes[i];
+        const dist = Math.hypot(e.x - mouse.x, e.y - mouse.y);
+        if (dist < 145 || now - e.born > e.life) e.closing = true;
+        e.open += e.closing ? -0.11 : 0.04;
+        if (e.open > 1) e.open = 1;
+        if (e.open <= 0 && e.closing) { eyes.splice(i, 1); continue; }
 
-      // Мушки-правки
-      bugs.forEach(b => {
-        if (!b.caught) {
-          b.vx += (Math.random() - 0.5) * 0.14; b.vy += (Math.random() - 0.5) * 0.14;
-          const spd = Math.hypot(b.vx, b.vy);
-          if (spd > 1.5) { b.vx = (b.vx / spd) * 1.5; b.vy = (b.vy / spd) * 1.5; }
-          b.x += b.vx; b.y += b.vy;
-          if (b.x < 30 || b.x > canvas.width - 30) b.vx *= -1;
-          if (b.y < 70 || b.y > canvas.height - 140) b.vy *= -1;
-        }
-        const wing = Math.sin(time * 0.035 + b.phase) * 5;
-        ctx.save(); ctx.translate(b.x, b.y);
-        // Крылышки
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.strokeStyle = '#1e2e24'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.ellipse(-4, -4 + wing * 0.2, 5, 3, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(4, -4 - wing * 0.2, 5, 3, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Тельце
-        ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fillStyle = '#1e2e24'; ctx.fill();
-        ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fillStyle = '#f6d365'; ctx.fill();
-        // Крошечная подпись «правки»
-        ctx.font = '700 9px "JetBrains Mono", monospace';
-        ctx.fillStyle = 'rgba(30, 46, 36, 0.52)';
-        ctx.fillText(b.label, 9, 3);
+        const col = e.red ? '255, 55, 55' : '198, 243, 255';
+        const h = Math.max(0.5, e.open * 4.5);
+        ctx.save();
+        ctx.shadowColor = `rgba(${col}, 0.85)`; ctx.shadowBlur = 12;
+        ctx.fillStyle = `rgba(${col}, ${(e.open * 0.72).toFixed(3)})`;
+        ctx.beginPath(); ctx.ellipse(e.x - 10, e.y, 5.5, h, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(e.x + 10, e.y, 5.5, h, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-      });
-
-      // Анимация языка лягушки
-      if (tongue) {
-        const r = frogDock.getBoundingClientRect();
-        tongue.sx = r.left + r.width * 0.5; tongue.sy = r.top + r.height * 0.58;
-        if (tongue.phase === 'out') {
-          tongue.progress += 0.16;
-          if (tongue.progress >= 1) {
-            tongue.progress = 1; tongue.phase = 'in';
-            ripples.push({ x: tongue.tx, y: tongue.ty, r: 4, maxR: 46, alpha: 0.6 });
-          }
-        } else {
-          tongue.progress -= 0.11;
-          if (tongue.progress <= 0) {
-            if (tongue.bug) {
-              bugs = bugs.filter(b => b !== tongue.bug);
-              setTimeout(() => bugs.push(spawnBug()), 1800);
-              bugsCaught++;
-              if (bugsCaughtEl) bugsCaughtEl.textContent = bugsCaught;
-              sayFrog(`Ам! «${tongue.bug.label}» съедена 🐸`);
-              spawnBurst(tongue.sx, tongue.sy - 20, ['✨', '💚', 'АМ!'], 6);
-            } else {
-              sayFrog('Ква! Мимо, но размялась 😄');
-            }
-            frogDock.classList.add('gulp');
-            setTimeout(() => frogDock.classList.remove('gulp'), 220);
-            tongue = null;
-          }
-        }
-
-        if (tongue) {
-          const ex = tongue.sx + (tongue.tx - tongue.sx) * tongue.progress;
-          const ey = tongue.sy + (tongue.ty - tongue.sy) * tongue.progress;
-          if (tongue.bug && tongue.phase === 'in') { tongue.bug.x = ex; tongue.bug.y = ey; }
-
-          ctx.beginPath(); ctx.moveTo(tongue.sx, tongue.sy); ctx.lineTo(ex, ey);
-          ctx.strokeStyle = '#1e2e24'; ctx.lineWidth = 9.5; ctx.lineCap = 'round'; ctx.stroke();
-          ctx.strokeStyle = '#f497b6'; ctx.lineWidth = 6; ctx.stroke();
-          ctx.beginPath(); ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
-          ctx.fillStyle = '#f497b6'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#1e2e24'; ctx.stroke();
-        }
       }
 
-      // Салют частиц
+      // Глитч-салют вайбкодера
       for (let i = bursts.length - 1; i >= 0; i--) {
-        const p = bursts[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.alpha -= 0.015;
-        if (p.alpha <= 0) { bursts.splice(i, 1); continue; }
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-        ctx.globalAlpha = p.alpha; ctx.fillStyle = '#1e2e24';
-        ctx.font = '700 13px "JetBrains Mono", sans-serif'; ctx.fillText(p.text, 0, 0);
+        const b = bursts[i];
+        b.x += b.vx; b.y += b.vy; b.vy += 0.1; b.a -= 0.016;
+        if (b.a <= 0) { bursts.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(b.x, b.y);
+        ctx.font = '700 12px "JetBrains Mono", monospace';
+        ctx.fillStyle = b.red ? `rgba(248,113,113,${b.a.toFixed(3)})` : `rgba(198,243,255,${b.a.toFixed(3)})`;
+        ctx.fillText(b.text, 0, 0);
         ctx.restore();
       }
-
-      requestAnimationFrame(renderPond);
+      requestAnimationFrame(renderHorror);
     }
-    requestAnimationFrame(renderPond);
+    requestAnimationFrame(renderHorror);
 
-    // === 2. ВИЗИТКИ (3D КАРУСЕЛЬ) ===
+    // === 4. ЖУТКИЕ ЗАПИСКИ ПО ДВОЙНОМУ КЛИКУ ===
+    const EERIE_NOTES = [
+      'НЕ ОТКРЫВАЙ ПОСЛЕ 03:00', 'ШРИФТЫ НЕ В КРИВЫХ...', 'СРОК ГОДНОСТИ: 1998',
+      'ОНО СМОТРИТ ИЗ МОРОЗИЛКИ', 'ЗАБЫЛИ ВЫЛЕТЫ 2 ММ', 'CMYK ИЛИ ТЬМА'
+    ];
+    let nIdx = 0;
+    function dropNote(x, y) {
+      const el = document.createElement('div');
+      el.className = 'eerie-note';
+      el.textContent = EERIE_NOTES[nIdx++ % EERIE_NOTES.length];
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.style.setProperty('--r', ((Math.random() - 0.5) * 20).toFixed(1) + 'deg');
+      document.getElementById('noteLayer').appendChild(el);
+      setTimeout(() => el.remove(), 9500);
+    }
+    window.addEventListener('dblclick', e => {
+      if (e.target.closest('button, a, .compare-box, .bc-stage, .card-stack, .fridge-rig')) return;
+      dropNote(e.clientX, e.clientY);
+    });
+    document.getElementById('noteHintBtn').addEventListener('click', () => {
+      dropNote(window.innerWidth * (0.25 + Math.random() * 0.5), window.innerHeight * (0.25 + Math.random() * 0.45));
+    });
+
+    // === 5. ВИЗИТКИ (3D КАРУСЕЛЬ) ===
     function openCardImg(el) {
       const img = el.querySelector('img');
       if (img && img.naturalWidth > 0) {
@@ -1121,11 +1141,11 @@
       function render() {
         if (!dragging && !paused) targetPos += 0.0022;
         pos += (targetPos - pos) * 0.1;
-        const spread = Math.min(175, stage.clientWidth * 0.27);
+        const spread = Math.min(180, stage.clientWidth * 0.27);
         cards.forEach((card, i) => {
           let d = ((i - pos) % n + n) % n; if (d > n / 2) d -= n;
           const absD = Math.abs(d);
-          card.style.transform = `translate3d(${(d * spread).toFixed(1)}px, ${(absD * 10).toFixed(1)}px, ${(-absD * 110).toFixed(1)}px) rotateY(${(-d * 24).toFixed(1)}deg) rotateZ(${(d * 3).toFixed(1)}deg) scale(${Math.max(0.72, 1 - absD * 0.12).toFixed(3)})`;
+          card.style.transform = `translate3d(${(d * spread).toFixed(1)}px, ${(absD * 10).toFixed(1)}px, ${(-absD * 115).toFixed(1)}px) rotateY(${(-d * 24).toFixed(1)}deg) rotateZ(${(d * 3).toFixed(1)}deg) scale(${Math.max(0.72, 1 - absD * 0.12).toFixed(3)})`;
           card.style.opacity = Math.max(0, 1 - absD * 0.36).toFixed(3);
           card.style.zIndex = Math.round(50 - absD * 10);
           card.style.pointerEvents = absD < 2.2 ? 'auto' : 'none';
@@ -1135,7 +1155,7 @@
       requestAnimationFrame(render);
     })();
 
-    // === 3. СТОПКИ ФЛАЕРОВ И ДОРХЕНГЕРОВ ===
+    // === 6. СТОПКИ ФЛАЕРОВ И ДОРХЕНГЕРОВ ===
     document.querySelectorAll('.card-stack').forEach(stack => {
       stack.addEventListener('click', () => {
         const items = Array.from(stack.querySelectorAll('.stack-item')), n = items.length;
@@ -1143,7 +1163,7 @@
       });
     });
 
-    // === 4. 3D-БУКЛЕТ И ЛИСТОВКИ ===
+    // === 7. 3D-БУКЛЕТ И ЛИСТОВКИ ===
     const bookletFiles = ['buklet1.jpg', 'buklet2.jpg', 'buklet3.jpg'];
     let curBooklet = 0;
 
@@ -1194,49 +1214,49 @@
       });
     })();
 
-    // === 5. ОТРИСОВКА В ВЕКТОР ===
+    // === 8. ОТРИСОВКА В ВЕКТОР (ШТОРКА) ===
     const VECTOR_EXAMPLES = [
       {
         before: 'vector1-before.jpg', after: 'vector1-after.jpg',
         svg: `<svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse class="vec-shape" cx="130" cy="126" rx="76" ry="50" fill="#84c381" stroke="#1e2e24" stroke-width="4"/>
-          <circle class="vec-shape" cx="92" cy="74" r="22" fill="#84c381" stroke="#1e2e24" stroke-width="4"/>
-          <circle class="vec-shape" cx="168" cy="74" r="22" fill="#84c381" stroke="#1e2e24" stroke-width="4"/>
-          <circle class="vec-shape" cx="92" cy="74" r="9" fill="#1e2e24"/><circle class="vec-shape" cx="168" cy="74" r="9" fill="#1e2e24"/>
-          <path class="vec-shape" d="M98 124 Q130 144 162 124" stroke="#1e2e24" stroke-width="4" stroke-linecap="round"/>
+          <path class="vec-shape" d="M28 110 C68 50, 192 50, 232 110 C192 170, 68 170, 28 110 Z" fill="rgba(103,212,246,0.12)" stroke="#c6f3ff" stroke-width="3.2"/>
+          <circle class="vec-shape" cx="130" cy="110" r="34" fill="rgba(220,38,38,0.22)" stroke="#dc2626" stroke-width="3"/>
+          <ellipse class="vec-shape" cx="130" cy="110" rx="8" ry="26" fill="#c6f3ff"/>
           <g class="vec-nodes">
-            <line x1="92" y1="52" x2="168" y2="52" stroke="#e76f51" stroke-width="1.3" stroke-dasharray="3 3"/>
-            <circle cx="92" cy="52" r="3.6" fill="#e76f51"/><circle cx="168" cy="52" r="3.6" fill="#e76f51"/>
-            <rect x="50" y="122" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
-            <rect x="202" y="122" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
-            <rect x="126" y="172" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+            <line x1="68" y1="50" x2="192" y2="50" stroke="#67d4f6" stroke-width="1" stroke-dasharray="3 3"/>
+            <circle cx="68" cy="50" r="3.2" fill="#67d4f6"/><circle cx="192" cy="50" r="3.2" fill="#67d4f6"/>
+            <rect x="24.5" y="106.5" width="7" height="7" fill="#05070a" stroke="#67d4f6" stroke-width="1.8"/>
+            <rect x="228.5" y="106.5" width="7" height="7" fill="#05070a" stroke="#67d4f6" stroke-width="1.8"/>
+            <rect x="126.5" y="72.5" width="7" height="7" fill="#dc2626"/>
           </g>
         </svg>`
       },
       {
         before: 'vector2-before.jpg', after: 'vector2-after.jpg',
         svg: `<svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path class="vec-shape" d="M130 182 C70 156, 54 96, 130 34 C206 96, 190 156, 130 182 Z" fill="#a8d8a2" stroke="#1e2e24" stroke-width="4" stroke-linejoin="round"/>
-          <path class="vec-shape" d="M130 36 V196 M130 94 L94 74 M130 124 L166 102 M130 148 L96 130" stroke="#1e2e24" stroke-width="3.5" stroke-linecap="round"/>
+          <path class="vec-shape" d="M130 92 C98 44, 38 38, 34 86 C32 118, 74 128, 122 118 C80 132, 62 164, 92 176 C114 184, 124 156, 130 134 C136 156, 146 184, 168 176 C198 164, 180 132, 138 118 C186 128, 228 118, 226 86 C222 38, 162 44, 130 92 Z" fill="rgba(103,212,246,0.12)" stroke="#c6f3ff" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle class="vec-shape" cx="84" cy="88" r="10" fill="rgba(220,38,38,0.45)" stroke="#dc2626" stroke-width="2"/>
+          <circle class="vec-shape" cx="176" cy="88" r="10" fill="rgba(220,38,38,0.45)" stroke="#dc2626" stroke-width="2"/>
+          <ellipse class="vec-shape" cx="130" cy="112" rx="7" ry="34" fill="#c6f3ff"/>
           <g class="vec-nodes">
-            <rect x="126" y="30" width="8" height="8" fill="#fff" stroke="#e76f51" stroke-width="2"/>
-            <rect x="126" y="178" width="8" height="8" fill="#fff" stroke="#e76f51" stroke-width="2"/>
-            <rect x="66" y="110" width="8" height="8" fill="#fff" stroke="#e76f51" stroke-width="2"/>
-            <rect x="186" y="110" width="8" height="8" fill="#fff" stroke="#e76f51" stroke-width="2"/>
+            <rect x="30.5" y="82.5" width="7" height="7" fill="#05070a" stroke="#67d4f6" stroke-width="1.8"/>
+            <rect x="222.5" y="82.5" width="7" height="7" fill="#05070a" stroke="#67d4f6" stroke-width="1.8"/>
+            <rect x="126.5" y="74.5" width="7" height="7" fill="#dc2626"/>
           </g>
         </svg>`
       },
       {
         before: 'vector3-before.jpg', after: 'vector3-after.jpg',
         svg: `<svg viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle class="vec-shape" cx="130" cy="110" r="74" fill="#f6d365" stroke="#1e2e24" stroke-width="4"/>
-          <circle class="vec-shape" cx="130" cy="110" r="58" fill="#fcfdf8" stroke="#1e2e24" stroke-width="2" stroke-dasharray="6 4"/>
-          <path class="vec-shape" d="M130 62 L141 96 H176 L148 117 L158 150 L130 130 L102 150 L112 117 L84 96 H119 Z" fill="#e76f51" stroke="#1e2e24" stroke-width="3" stroke-linejoin="round"/>
+          <circle class="vec-shape" cx="130" cy="110" r="76" stroke="#c6f3ff" stroke-width="3"/>
+          <circle class="vec-shape" cx="130" cy="110" r="60" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <path class="vec-shape" d="M130 56 L176 146 H84 Z" fill="rgba(220,38,38,0.16)" stroke="#c6f3ff" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle class="vec-shape" cx="130" cy="118" r="10" stroke="#dc2626" stroke-width="2.4"/>
           <g class="vec-nodes">
-            <rect x="126" y="32" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
-            <rect x="200" y="106" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
-            <rect x="126" y="180" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
-            <rect x="52" y="106" width="8" height="8" fill="#fff" stroke="#3b7449" stroke-width="2"/>
+            <rect x="126.5" y="30.5" width="7" height="7" fill="#05070a" stroke="#67d4f6" stroke-width="1.8"/>
+            <rect x="202.5" y="106.5" width="7" height="7" fill="#05070a" stroke="#67d4f6" stroke-width="1.8"/>
+            <rect x="126.5" y="182.5" width="7" height="7" fill="#05070a" stroke="#67d4f6" stroke-width="1.8"/>
+            <rect x="50.5" y="106.5" width="7" height="7" fill="#05070a" stroke="#67d4f6" stroke-width="1.8"/>
           </g>
         </svg>`
       }
@@ -1272,8 +1292,8 @@
       box.addEventListener('pointerup', stop); box.addEventListener('pointercancel', stop);
     })();
 
-    // === 6. БОЛОТЦЕ МЕЛОЧЕЙ (ПЕРЕТАСКИВАНИЕ) ===
-    const miscSlots = [{ l: 3, t: 8, r: -4 }, { l: 27, t: 4, r: 3 }, { l: 52, t: 10, r: -3 }, { l: 74, t: 5, r: 5 }, { l: 16, t: 49, r: 4 }, { l: 44, t: 50, r: -4 }];
+    // === 9. ДНО МОРОЗИЛКИ: ПЕРЕТАСКИВАЕМЫЕ КАРТОЧКИ ===
+    const miscSlots = [{ l: 3, t: 8, r: -4 }, { l: 27, t: 4, r: 3 }, { l: 52, t: 10, r: -3 }, { l: 74, t: 5, r: 5 }, { l: 16, t: 50, r: 4 }, { l: 44, t: 51, r: -4 }];
     let topMiscZ = 5;
 
     function placeMisc(randomize) {
@@ -1283,7 +1303,7 @@
         const s = slots[i % slots.length];
         const jx = randomize ? (Math.random() * 5 - 2.5) : 0, jy = randomize ? (Math.random() * 6 - 3) : 0, jr = randomize ? (Math.random() * 14 - 7) : s.r;
         el.style.left = Math.max(2, Math.min(76, s.l + jx)) + '%';
-        el.style.top = Math.max(4, Math.min(52, s.t + jy)) + '%';
+        el.style.top = Math.max(4, Math.min(53, s.t + jy)) + '%';
         el.style.transform = `rotate(${jr.toFixed(1)}deg)`;
       });
     }
@@ -1312,7 +1332,7 @@
       el.addEventListener('click', () => { if (window.innerWidth <= 960) openCardImg(el); });
     });
 
-    // === 7. КАЛЬКУЛЯТОР ЦЕН (BYN) ===
+    // === 10. КАЛЬКУЛЯТОР ЦЕН (BYN) ===
     document.querySelectorAll('.price-scope').forEach(scope => {
       const items = scope.querySelectorAll('.price-item'), addons = scope.querySelectorAll('.addon-chip');
       const totalEl = scope.querySelector('.order-sum'), btn = scope.querySelector('.order-btn');
@@ -1329,23 +1349,30 @@
       update();
     });
 
-    // === 8. КНОПКА ВАЙБКОДЕРА ===
-    (function initVibeBtn() {
+    // === 11. ВАЙБКОДЕР-АНОМАЛИЯ ===
+    (function initVibe() {
       const btn = document.getElementById('vibeBtn'), status = document.getElementById('vibeStatus');
-      const remarks = ['Совет кувшинок одобрил этот код', 'Ни одной упущенной правки, 100% дзена', 'Сделано с любовью, матча и кривыми Безье', 'Уровень вайбкодинга: Верховная Жаба 🐸'];
+      const tags = ['ERR_04', 'CMYK', '👁️', '300 DPI', '-18°C', '{ }', 'BYN', '❄️'];
+      const logs = [
+        'сущность в холодильнике одобрила твой код',
+        'температура стабильна, кривые не замёрзли',
+        'обнаружен опасный уровень чистого вайба',
+        'все вылеты проверены в 03:14 ночи'
+      ];
       let clicks = 0;
       btn.addEventListener('click', () => {
         clicks++;
-        const r = btn.getBoundingClientRect();
-        spawnBurst(r.left + r.width / 2, r.top, ['🌿', '🐸', '✨', 'CMYK', '{ }', '300 DPI', '⚡'], 20);
-        frogDock.classList.add('hop');
-        setTimeout(() => frogDock.classList.remove('hop'), 360);
-        sayFrog('ВАЙБКОДЕРЫ СИЛА!! 🐸⚡');
-        status.textContent = `вайб +${clicks * 100}% • ${remarks[(clicks - 1) % remarks.length]}`;
+        const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top;
+        for (let i = 0; i < 20; i++) {
+          const ang = -Math.PI * Math.random() - (Math.random() - 0.5) * 0.7, spd = 2.8 + Math.random() * 4.5;
+          bursts.push({ x: cx + (Math.random() - 0.5) * 60, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.6, text: tags[Math.floor(Math.random() * tags.length)], red: Math.random() < 0.45, a: 1 });
+        }
+        status.textContent = `уровень аномалий: +${clicks * 100}% • ${logs[(clicks - 1) % logs.length]}`;
+        status.style.color = '#f87171';
       });
     })();
 
-    // === 9. ПОЯВЛЕНИЕ СЕКЦИЙ ===
+    // === 12. ПОЯВЛЕНИЕ СЕКЦИЙ ===
     const observer = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }); }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   </script>
